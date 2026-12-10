@@ -1,0 +1,21 @@
+# Boissons
+Coca-Cola 33cl (pack 24)
+Fanta Orange 33cl (pack 24)
+Eau minérale 1,5L (pack 6)
+Jus d'orange 1L
+
+# Épicerie
+Sucre 1kg
+Farine 5kg
+Huile de table 1L
+Thé vert 200g
+
+# Produits laitiers
+Lait 1L (pack 6)
+Yaourt nature
+Beurre 250g
+
+# Hygiène
+Savon
+Shampooing 400ml
+Dentifrice
