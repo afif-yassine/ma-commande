@@ -511,6 +511,17 @@ function askText(title, label, value = '', placeholder = '') {
     $('#m-ask').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('.sheet-actions .btn.primary').click(); } });
   });
 }
+/* ---- Application Android (Capacitor) : fonctions natives du téléphone ---- */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const plugin = name => (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+const isCancel = e => /cancel|annul/i.test(String((e && (e.message || e.errorMessage)) || e));
+function buzz() {
+  try {
+    const h = plugin('Haptics');
+    if (h) h.impact({ style: 'LIGHT' }).catch(() => {});
+    else if (navigator.vibrate) navigator.vibrate(8);
+  } catch (e) { /* pas de vibration disponible */ }
+}
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); }
   catch (e) {
@@ -520,11 +531,25 @@ async function copyText(t) {
   toast('Copié ✔');
 }
 function shareText(t) {
-  if (navigator.share) navigator.share({ text: t }).catch(() => {});
+  const sh = plugin('Share');
+  if (sh) sh.share({ text: t, dialogTitle: 'Envoyer la commande' }).catch(e => { if (!isCancel(e)) openWhatsApp(t); });
+  else if (navigator.share) navigator.share({ text: t }).catch(() => {});
   else openWhatsApp(t);
 }
-function openWhatsApp(t) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
-function download(name, content, type) {
+function openWhatsApp(t) {
+  const url = 'https://wa.me/?text=' + encodeURIComponent(t);
+  if (NATIVE) location.href = url;           // Android ouvre WhatsApp (ou le navigateur)
+  else window.open(url, '_blank');
+}
+async function download(name, content, type) {
+  const fs = plugin('Filesystem'), sh = plugin('Share');
+  if (fs && sh) {                            // APK : on écrit le fichier puis on propose de l'enregistrer / l'envoyer
+    try {
+      const r = await fs.writeFile({ path: name, data: content, directory: 'CACHE', encoding: 'utf8' });
+      await sh.share({ title: name, files: [r.uri], dialogTitle: 'Enregistrer ou envoyer ' + name });
+    } catch (e) { if (!isCancel(e)) toast('Impossible de créer le fichier'); }
+    return;
+  }
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
@@ -539,6 +564,7 @@ let current = 'order';
 const ui = { q: '', only: false };
 function go(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
 function route() {
+  if (!$('#modal').hidden) closeModal(true);   // bouton retour du téléphone : ferme la fenêtre ouverte
   const v = location.hash.slice(1);
   showView(VIEWS[v] ? v : 'order');
 }
@@ -682,10 +708,10 @@ $('#order-list').addEventListener('click', e => {
   } else if (act === 'inc' || act === 'dec') {
     const id = b.closest('.row').dataset.id, cur = qOf(id);
     setQty(id, act === 'inc' ? Math.floor(cur) + 1 : Math.max(0, Math.ceil(cur) - 1));
-    if (navigator.vibrate) navigator.vibrate(8);
+    buzz();
   } else if (act === 'unit') {
     toggleUnit(b.closest('.row').dataset.id);
-    if (navigator.vibrate) navigator.vibrate(8);
+    buzz();
   } else if (act === 'import') openImport();
   else if (act === 'add') openProductModal();
   else if (act === 'demo') loadDemo();
@@ -739,8 +765,8 @@ function renderRecap() {
     <div class="actions-grid">
       <button class="btn primary" data-act="share">${ic('share')}Partager</button>
       <button class="btn wa" data-act="wa">${ic('chat')}WhatsApp</button>
-      <button class="btn" data-act="copy">${ic('copy')}Copier</button>
-      <button class="btn" data-act="print">${ic('print')}Imprimer / PDF</button>
+      <button class="btn" data-act="copy"${NATIVE ? ' style="grid-column:1 / -1"' : ''}>${ic('copy')}Copier</button>
+      ${NATIVE ? '' : `<button class="btn" data-act="print">${ic('print')}Imprimer / PDF</button>`}
     </div>
     <button class="btn block" data-act="edit">${ic('edit')}Modifier les quantités</button>
     <button class="btn block success" data-act="archive">${ic('check')}Terminer et archiver la commande</button>
@@ -1140,12 +1166,20 @@ $('#install').addEventListener('click', async () => {
   installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#install').hidden = true;
 });
 window.addEventListener('appinstalled', () => { $('#install').hidden = true; toast('Application installée ✔'); });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if (!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(true); });
 
+if (NATIVE) {                                   // APK : icônes claires sur l'en-tête vert, barre du bas selon le thème
+  document.documentElement.classList.add('native');
+  const bars = plugin('SystemBars');
+  if (bars) {
+    bars.setStyle({ style: 'DARK', bar: 'StatusBar' }).catch(() => {});
+    bars.setStyle({ style: 'DEFAULT', bar: 'NavigationBar' }).catch(() => {});
+  }
+}
 route();
 </script>
 </body>

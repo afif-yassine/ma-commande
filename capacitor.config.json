@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.afifyassine.macommande",
+  "appName": "Ma Commande",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f3f5f4"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

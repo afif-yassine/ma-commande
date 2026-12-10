@@ -1,0 +1,6 @@
+node_modules/
+www/
+# Clé de signature Android : ne jamais la publier
+cle-signature-android/
+*.keystore
+*.jks

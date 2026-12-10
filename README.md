@@ -33,7 +33,22 @@ Ces formats sont aussi reconnus : `[Boissons]`, `Boissons :`, `=== Boissons ===`
 
 L'import peut **ajouter** des produits à ta liste (les doublons sont ignorés) ou la **remplacer** entièrement.
 
-## Mettre l'application sur le téléphone
+## Application Android (APK)
+
+**Lien de téléchargement, toujours à jour :**
+https://github.com/afif-yassine/ma-commande/releases/latest/download/ma-commande.apk
+
+1. Ouvre ce lien **sur le téléphone Android**. Le fichier `ma-commande.apk` se télécharge.
+2. Ouvre le fichier. Android demande d'autoriser l'installation depuis Chrome (ou « Fichiers ») : accepte une fois.
+3. Appuie sur **Installer**. L'icône « Ma Commande » apparaît avec les autres applis.
+
+À chaque modification poussée sur GitHub, une nouvelle version est compilée toute seule (onglet *Actions*, puis *Releases*). Elle s'installe par-dessus l'ancienne sans perdre les données.
+
+Côté technique : l'APK est construit avec [Capacitor](https://capacitorjs.com) (`capacitor.config.json`, dossier `android/`) par le workflow `.github/workflows/android.yml`. La clé de signature est stockée dans les secrets du dépôt (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Une copie reste en local dans `cle-signature-android/`, un dossier exclu de git.
+
+Sur iPhone, une appli compilée demande un Mac et un compte développeur Apple : utilise plutôt la version web ci-dessous (« Sur l'écran d'accueil »).
+
+## Mettre l'application web sur le téléphone
 
 Elle doit être servie en **https** pour s'installer. Le plus simple, c'est un hébergement gratuit :
 
@@ -54,3 +69,5 @@ Pour l'essayer sur le PC : `python -m http.server 8000` dans ce dossier, puis ou
 | `sw.js` | fonctionnement hors ligne (penser à changer `ma-commande-v1` en `v2`… après une modification) |
 | `manifest.webmanifest`, `icons/` | nom, couleurs et icônes de l'app installée |
 | `exemple-produits.txt` | exemple de liste à importer |
+| `android/`, `capacitor.config.json`, `package.json` | projet de l'application Android (Capacitor) |
+| `.github/workflows/android.yml` | compilation automatique de l'APK sur GitHub |
