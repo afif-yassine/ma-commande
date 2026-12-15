@@ -1,6 +1,6 @@
 // Service worker : permet à l'application de fonctionner sans internet.
 // Change CACHE (v2, v3...) à chaque mise à jour des fichiers.
-const CACHE = 'ma-commande-v4';
+const CACHE = 'ma-commande-v5';
 const ASSETS = [
   './',
   './index.html',

@@ -206,7 +206,14 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .sel-only{display:none!important}
 .selecting .sel-only{display:inline-flex!important}
 .selecting .no-sel,.selecting .pcat-head [data-act=csort],.selecting .addin{display:none}
-.prow{display:flex;align-items:center;gap:2px;padding:2px 2px 2px 0;border-bottom:1px solid var(--line);min-height:54px;background:var(--surface);
+.plist{position:relative}
+.prow.swiping{z-index:2;transition:none}
+.prow.held{background:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:2}
+.swipe-bg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;font-size:14px;color:#fff;background:var(--surface-2)}
+.swipe-bg span{display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .1s}
+.swipe-bg.to-del{background:#e8a29b}.swipe-bg.to-del.armed{background:var(--danger)}.swipe-bg.to-del .sw-del{opacity:1}
+.swipe-bg.to-edit{background:#8fb8e8}.swipe-bg.to-edit.armed{background:#2563eb}.swipe-bg.to-edit .sw-edit{opacity:1}
+.prow{touch-action:pan-y;display:flex;align-items:center;gap:2px;padding:2px 2px 2px 0;border-bottom:1px solid var(--line);min-height:54px;background:var(--surface);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;position:relative}
 .pmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 0}
 .pn{overflow-wrap:anywhere}
@@ -312,6 +319,8 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#14201c;color:#fff;padding:10px 16px;border-radius:12px;
   font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 16px}
+.toast.act button{border:0;background:transparent;color:#5eead4;font-weight:700;font-size:15px;padding:8px 10px;border-radius:8px}
 
 /* ---------- Impression : seulement le récap ---------- */
 @media print{
@@ -786,8 +795,15 @@ function recapCard(groups, date, note, shop, live) {
 let toastT;
 function toast(msg, ms = 2400) {
   const t = $('#toast');
-  t.textContent = msg; t.classList.add('show');
+  t.textContent = msg; t.classList.remove('act'); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+function toastAction(msg, label, fn, ms = 6000) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span><button type="button">${esc(label)}</button>`;
+  t.classList.add('show', 'act');
+  t.querySelector('button').onclick = () => { clearTimeout(toastT); t.classList.remove('show', 'act'); fn(); };
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show', 'act'), ms);
 }
 let modalState = null;
 function openModal({ title, body, actions = [], onClose }) {
@@ -1388,7 +1404,7 @@ function renderPLists() {
   }
   $('#plists').innerHTML = html || `<p class="empty-msg">Aucun produit trouvé.</p>`;
   $('#pstats').innerHTML = `${filtering ? `${shown} sur ` : ''}${plural(S.products.length, 'produit')} · ${plural(cats.length, 'catégorie')}${S.suppliers.length ? ' · ' + plural(S.suppliers.length, 'fournisseur') : ''}
-    <br><span class="hint">Touche un produit pour le modifier · appui long pour en sélectionner plusieurs · ${ic('grip')} pour le glisser</span>`;
+    <br><span class="hint">Glisse un produit ← pour le modifier, → pour le supprimer · appui long : plus d’options · appui long puis glisse ↑↓ (ou ${ic('grip')}) pour le déplacer</span>`;
 }
 $('#products').addEventListener('input', e => {
   if (e.target.id === 'shop') { S.shop = e.target.value.trim(); save(); }
@@ -1529,7 +1545,7 @@ async function bulkCategory(ids) {
   if (!list.length) return;
   const cur = list.every(p => p.category === list[0].category) ? list[0].category : null;
   const r = await pickOne(list.length === 1 ? 'Changer de catégorie' : `Catégorie de ${list.length} produits`,
-    allCats().map(c => ({ value: c, label: c })),
+    [...allCats(), ...unusedPresets()].map(c => ({ value: c, label: c })),
     { current: cur, newLabel: 'Nouvelle catégorie…', newAsk: { title: 'Nouvelle catégorie', label: 'Nom de la catégorie', ph: 'Ex : Bières' } });
   if (!r) return;
   const cat = r.isNew ? findCat(r.name) : r.value;
@@ -1564,12 +1580,13 @@ async function bulkSupplier(ids) {
 async function bulkDelete(ids) {
   const set = new Set(ids), list = S.products.filter(p => set.has(p.id));
   if (!list.length) return;
-  const msg = list.length === 1 ? `Supprimer « ${list[0].name} » ?` : `Supprimer ces ${list.length} produits ?`;
-  if (!await confirmBox(msg, 'Supprimer', true)) return;
+  const snap = { products: S.products.slice(), order: JSON.parse(JSON.stringify(S.order)) };
   S.products = S.products.filter(p => !set.has(p.id));
   ids.forEach(id => delete S.order[id]);
   save(); exitSelect(); rerender();
-  toast(list.length === 1 ? 'Produit supprimé' : `${list.length} produits supprimés`);
+  toastAction(list.length === 1 ? `« ${list[0].name} » supprimé` : `${list.length} produits supprimés`, 'Annuler', () => {
+    S.products = snap.products; S.order = snap.order; save(); rerender(); toast('Produit remis ✔');
+  });
 }
 
 /* ---- Catégories ---- */
@@ -1770,9 +1787,9 @@ function openProductModal(p = null, o = {}) {
       <label class="field"><span>Nom du produit</span><input type="text" id="m-name" value="${esc(p ? p.name : (o.name || ''))}" placeholder="Ex : Flag 25cl" autocomplete="off"${p || fromScan ? ' data-nofocus' : ''}></label>
       <p class="look" id="m-look" hidden></p>
       <label class="field"><span>Catégorie</span><select id="m-cat">
-        ${cats.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('')}
-        <option value="__new"${cats.length ? '' : ' selected'}>➕ Nouvelle catégorie…</option></select></label>
-      <label class="field" id="m-newcat-wrap"${cats.length ? ' hidden' : ''}><span>Nom de la nouvelle catégorie</span><input type="text" id="m-newcat" placeholder="Ex : Bières" autocomplete="off" data-nofocus></label>
+        ${catOptionsHtml(cur)}</select></label>
+      <p class="look ok" id="m-catinfo" hidden></p>
+      <label class="field" id="m-newcat-wrap" hidden><span>Nom de la nouvelle catégorie</span><input type="text" id="m-newcat" placeholder="Ex : Bières" autocomplete="off" data-nofocus></label>
       <label class="field"><span>Fournisseur (où tu l’achètes)</span><select id="m-sup">
         <option value="">— Aucun —</option>
         ${S.suppliers.map(s => `<option value="${esc(s.id)}"${s.id === supCur ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
@@ -1799,17 +1816,22 @@ function openProductModal(p = null, o = {}) {
   });
   drawCodes();
   $('#m-cat').addEventListener('change', e => {
-    form.catTouched = true;
+    form.catTouched = true; $('#m-catinfo').hidden = true;
     const isNew = e.target.value === '__new';
     $('#m-newcat-wrap').hidden = !isNew;
     if (isNew) $('#m-newcat').focus();
   });
   $('#m-sup').addEventListener('change', e => {
+    form.supTouched = true;
     const isNew = e.target.value === '__new';
     $('#m-newsup-wrap').hidden = !isNew;
     if (isNew) $('#m-newsup').focus();
   });
-  $('#m-name').addEventListener('input', () => { form.nameTouched = true; });
+  $('#m-name').addEventListener('input', () => {
+    form.nameTouched = true;
+    clearTimeout(form.dt);
+    form.dt = setTimeout(() => { if (formAlive(seq)) applyDetect(detectCat($('#m-name').value, [], '', p)); }, 300);
+  });
   $('#m-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('.sheet-actions .btn.primary').click(); } });
   $('#m-code').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
@@ -1853,10 +1875,7 @@ async function runLookup(code, seq) {
   if (r) {
     const n = $('#m-name');
     if (!n.value.trim() || !form.nameTouched) n.value = r.name;
-    if (!form.catTouched && !form.p && !form.o.cat) {
-      const g = guessCat(r.cats);
-      if (g) { $('#m-cat').value = g; $('#m-newcat-wrap').hidden = true; }
-    }
+    applyDetect(detectCat(n.value, r.tags, r.cats, null));
     el.className = 'look ok'; el.textContent = '✔ Nom trouvé sur internet : vérifie-le et corrige si besoin.';
   } else {
     el.textContent = 'Produit inconnu sur internet : écris son nom une fois, il sera reconnu au prochain scan.';
@@ -2032,7 +2051,7 @@ const OFF_HOSTS = ['world.openfoodfacts.org', 'world.openproductsfacts.org', 'wo
 const lookupMemo = new Map();
 function lookupBarcode(code) {
   if (lookupMemo.has(code)) return lookupMemo.get(code);
-  const fields = 'product_name,product_name_fr,generic_name_fr,generic_name,brands,quantity,categories';
+  const fields = 'product_name,product_name_fr,generic_name_fr,generic_name,brands,quantity,categories,categories_tags';
   const one = host => new Promise((res, rej) => {
     const ctl = window.AbortController ? new AbortController() : null;
     const t = setTimeout(() => { if (ctl) ctl.abort(); rej(); }, 8000);
@@ -2041,7 +2060,7 @@ function lookupBarcode(code) {
       .then(j => {
         clearTimeout(t);
         const pr = j && j.status === 1 && j.product, name = pr && offName(pr);
-        if (name) res({ name, cats: pr.categories || '' }); else rej();
+        if (name) res({ name, cats: pr.categories || '', tags: Array.isArray(pr.categories_tags) ? pr.categories_tags : [] }); else rej();
       })
       .catch(() => { clearTimeout(t); rej(); });
   });
@@ -2062,6 +2081,88 @@ function offName(pr) {
   if (name && qty && qty.length <= 20 && !sizeOf(name)) name += ' ' + qty;
   return name.slice(0, 120);
 }
+/* ---- Catégories prêtes à l'emploi + détection automatique de la catégorie ----
+   [nom, mots proches d'une catégorie à toi, catégories Open Food Facts, mots-clés dans le nom du produit] */
+const PRESETS = [
+  ['Eaux', 'eau boisson', 'waters mineral-waters spring-waters natural-mineral-waters sparkling-waters flavoured-waters', 'eau eaux water sidi_ali sidi_harazem oulmes ain_saiss ain_ifrane bahia evian cristaline vittel perrier'],
+  ['Sodas', 'soda gazeu boisson', 'sodas colas carbonated-drinks soft-drinks lemonade energy-drinks', 'coca cola pepsi fanta sprite schweppes hawai poms soda orangina 7up mirinda red_bull monster limonade'],
+  ['Jus', 'jus boisson', 'juices fruit-juices nectars fruit-nectars orange-juices', 'jus nectar juice rani valencia oasis'],
+  ['Bières', 'biere alcool boisson', 'beers lagers', 'biere bieres beer flag heineken stork casablanca speciale budweiser corona leffe kronenbourg 1664 amstel tuborg carlsberg desperados'],
+  ['Vins & alcools', 'vin alcool spiritu', 'wines red-wines white-wines rose-wines spirits whiskies vodkas rums liqueurs', 'vin vins whisky vodka rhum gin pastis liqueur champagne cidre aperitif'],
+  ['Café & thé', 'cafe the infusion', 'coffees teas green-teas instant-coffees herbal-teas', 'cafe the thes nescafe lipton sultan infusion tisane capsules dosettes'],
+  ['Produits laitiers', 'lait laitier cremerie frais', 'dairies milks yogurts butters creams fermented-milk-products dairy-desserts', 'lait yaourt yaourts yogourt beurre creme danone jaouda centrale raibi lben leben danao jben'],
+  ['Fromages', 'fromage cremerie', 'cheeses', 'fromage fromages vache_qui_rit kiri gouda edam emmental camembert mozzarella cheddar'],
+  ['Petit-déjeuner', 'petit dejeuner', 'breakfast-cereals spreads sweet-spreads jams honeys chocolate-spreads', 'cereales cereale confiture miel nutella muesli corn_flakes chocapic'],
+  ['Biscuits & gâteaux', 'biscuit gateau', 'biscuits cakes biscuits-and-cakes cookies wafers', 'biscuit biscuits gateau gateaux gaufrette madeleine cookie cookies henrys tonik merendina bimo prince oreo'],
+  ['Chocolat & bonbons', 'chocolat bonbon confiserie', 'chocolates confectioneries candies chewing-gum', 'chocolat bonbon bonbons chewing snickers mars twix kitkat kinder bounty milka'],
+  ['Chips & snacks', 'chips snack aperitif', 'salty-snacks chips crisps appetizers nuts popcorn', 'chips snack crackers popcorn pop_corn cacahuete cacahuetes lays pringles doritos'],
+  ['Pâtes, riz & semoule', 'pate riz feculent', 'pastas rices couscous semolinas dry-pastas', 'pate pates spaghetti macaroni riz couscous semoule vermicelle tagliatelle penne dari'],
+  ['Farine & sucre', 'farine sucre', 'flours sugars baking-aids', 'farine sucre levure sucre_glace'],
+  ['Huiles & condiments', 'huile condiment epice', 'vegetable-oils olive-oils condiments sauces vinegars salts spices ketchup mayonnaises mustards', 'huile vinaigre sel epice epices sauce ketchup mayonnaise moutarde harissa poivre cumin paprika bouillon knorr maggi'],
+  ['Conserves', 'conserve', 'canned-foods canned-fishes canned-vegetables tomato-pastes', 'conserve thon sardine sardines tomate_concentree concentre petits_pois haricots mais_doux olives'],
+  ['Surgelés', 'surgele congele', 'frozen-foods ice-creams', 'surgele surgeles glace glaces frites'],
+  ['Bébé', 'bebe', 'baby-foods baby-milks', 'bebe couche couches pampers molfix lingettes biberon'],
+  ['Hygiène & beauté', 'hygiene beaute toilette', 'shampoos shower-gels soaps toothpastes deodorants', 'shampoing shampooing shampoo gel_douche savon dentifrice brosse_a_dents deodorant rasoir gillette coton papier_toilette mouchoirs serviettes always colgate signal dove nivea lux palmolive'],
+  ['Entretien', 'entretien menage droguerie', 'cleaning-products dishwashing-liquids laundry-detergents', 'javel lessive vaisselle liquide_vaisselle nettoyant detergent eponge eponges sac_poubelle sacs_poubelle ariel omo tide persil assouplissant desodorisant insecticide raid serpilliere'],
+  ['Divers', 'divers autre', '', '']
+].map(([name, al, tags, kw]) => ({ name, al: al.split(' '), tags: tags ? tags.split(' ') : [], kw: kw ? kw.split(' ').map(k => k.replace(/_/g, ' ')) : [] }));
+const wordsOf = t => ' ' + norm(t).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const unusedPresets = () => PRESETS.map(p => p.name).filter(n => !allCats().some(c => norm(c) === norm(n)));
+function catOptionsHtml(cur) {
+  const extra = unusedPresets();
+  return (cur ? '' : '<option value="" selected>— Choisir une catégorie —</option>') +
+    allCats().map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('') +
+    (extra.length ? `<optgroup label="Catégories prêtes à l’emploi">${extra.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('')}</optgroup>` : '') +
+    '<option value="__new">➕ Nouvelle catégorie…</option>';
+}
+// Catégorie prédéfinie -> la catégorie équivalente que tu as déjà (ex : « Sodas » -> ta catégorie « Boissons »)
+function presetToMine(pre) {
+  const cats = allCats();
+  const same = cats.find(c => norm(c) === norm(pre.name));
+  if (same) return same;
+  for (const a of pre.al) {
+    const c = cats.find(x => wordsOf(x).includes(' ' + a));
+    if (c) return c;
+  }
+  return pre.name;
+}
+const GENERIC = new Set('eau eaux lait jus huile sauce creme pack bouteille boite sachet paquet petit grand gel the cafe sac bio extra super mini maxi'.split(' '));
+function brandWord(name) {
+  return wordsOf(bareName(name)).trim().split(' ').find(w => w.length >= 3 && !/^\d+$/.test(w) && !GENERIC.has(w)) || '';
+}
+// Devine la catégorie (et le fournisseur) d'un produit :
+// 1) un produit de la même marque déjà dans ta liste, 2) Open Food Facts, 3) les mots du nom.
+function detectCat(name, tags = [], catsText = '', exclude = null) {
+  const out = { cat: '', sup: '', why: '' };
+  if (!clean1(name)) return out;
+  const bw = brandWord(name);
+  const same = bw ? S.products.filter(p => p !== exclude && brandWord(p.name) === bw) : [];
+  const top = arr => { const n = {}; arr.forEach(x => { if (x) n[x] = (n[x] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ''; };
+  if (same.length) { out.cat = top(same.map(p => p.category)); out.sup = top(same.map(p => p.supplier)); out.why = 'comme tes autres produits ' + bw.toUpperCase(); return out; }
+  const clean = (tags || []).map(t => String(t).replace(/^[a-z]{2}:/, '')).reverse();   // du plus précis au plus général
+  for (const t of clean) {
+    const pre = PRESETS.find(p => p.tags.includes(t));
+    if (pre) { out.cat = presetToMine(pre); out.why = 'd’après le code-barres'; return out; }
+  }
+  const W = wordsOf(name);
+  let best = null, len = 0;
+  for (const pre of PRESETS) for (const k of pre.kw) {
+    if (k.length > len && W.includes(' ' + k + ' ')) { best = pre; len = k.length; }
+  }
+  if (best) { out.cat = presetToMine(best); out.why = 'd’après le nom'; return out; }
+  const g = catsText && guessCat(catsText);
+  if (g) { out.cat = g; out.why = 'd’après le code-barres'; }
+  return out;
+}
+function applyDetect(d) {
+  if (!form || form.p || form.catTouched || form.o.cat || !d.cat) return;
+  const sel = $('#m-cat');
+  if (![...sel.options].some(o => o.value === d.cat)) sel.insertAdjacentHTML('afterbegin', `<option>${esc(d.cat)}</option>`);
+  sel.value = d.cat; $('#m-newcat-wrap').hidden = true;
+  const info = $('#m-catinfo'); info.hidden = false; info.textContent = `✔ Catégorie détectée ${d.why} : ${d.cat}`;
+  const ss = $('#m-sup');
+  if (d.sup && !form.supTouched && !ss.value && supById(d.sup)) ss.value = d.sup;
+}
 function guessCat(catsText) {
   const words = s => ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ').replace(/\b(\w{3,}?)[sx]\b/g, '$1').trim() + ' ';
   const t = words(catsText);
@@ -2079,7 +2180,7 @@ function guessCat(catsText) {
 /* =====================================================================
    Glisser-déposer (poignée ⋮⋮), au doigt ou à la souris
    ===================================================================== */
-let drag = null;
+let drag = null, swallowUntil = 0;
 const sortHandlers = {
   prod(keys, list) {
     const cat = list.dataset.cat, wasAuto = sortMode(cat) !== 'manual';
@@ -2099,17 +2200,19 @@ const sortItems = list => [...list.children].filter(el => el.hasAttribute('data-
 document.addEventListener('pointerdown', e => {
   const grip = e.target.closest('[data-grip]');
   if (!grip || e.button > 0 || drag) return;
-  const item = grip.closest('[data-sort-item]'), list = item && item.parentElement;
-  if (!list || !list.dataset.sortList) return;
-  e.preventDefault();
-  try { grip.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
+  const item = grip.closest('[data-sort-item]');
+  if (item && item.parentElement && item.parentElement.dataset.sortList) { e.preventDefault(); startDrag(item, e, grip); }
+}, { passive: false });
+function startDrag(item, e, cap) {
+  const list = item.parentElement;
+  try { cap.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
   const r = item.getBoundingClientRect();
   drag = { item, list, pid: e.pointerId, y: e.clientY, grab: e.clientY - r.top, scroller: item.closest('.sheet-body'),
     before: sortItems(list).map(el => el.dataset.key).join('\u0001') };
   item.classList.add('dragging'); list.classList.add('drag-list'); document.body.classList.add('is-dragging');
   buzz();
   drag.raf = requestAnimationFrame(dragTick);
-}, { passive: false });
+}
 document.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.pid) return;
   drag.y = e.clientY; e.preventDefault();
@@ -2145,23 +2248,87 @@ function endDrag(e) {
   const d = drag; drag = null;
   d.item.style.transform = '';
   d.item.classList.remove('dragging'); d.list.classList.remove('drag-list'); document.body.classList.remove('is-dragging');
+  swallowUntil = Date.now() + 400;
   const keys = sortItems(d.list).map(el => el.dataset.key);
   if (keys.join('\u0001') !== d.before) { buzz(); sortHandlers[d.list.dataset.sortList](keys, d.list); }
 }
 
-/* ---- Appui long : sélection (Produits), menu (Commande, Fournisseurs) ---- */
+/* ---- Gestes sur un produit (onglet Produits) :
+   glisser à droite = supprimer · glisser à gauche = modifier
+   appui long = menu · appui long puis glisser = déplacer en haut / en bas ---- */
+let rg = null;
+document.addEventListener('pointerdown', e => {
+  if (drag || rg || e.button > 0 || sel.on) return;
+  const row = e.target.closest('#products .prow');
+  if (!row || e.target.closest('button, input, select, [data-grip]')) return;
+  rg = { row, pid: e.pointerId, x: e.clientX, y: e.clientY, mode: '', dx: 0 };
+  rg.t = setTimeout(() => { if (rg && !rg.mode) { rg.mode = 'held'; row.classList.add('held'); buzz(); } }, 450);
+});
+document.addEventListener('pointermove', e => {
+  if (!rg || e.pointerId !== rg.pid) return;
+  const dx = e.clientX - rg.x, dy = e.clientY - rg.y;
+  if (!rg.mode) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) { clearTimeout(rg.t); rg.mode = 'swipe'; startSwipe(rg); }
+    else if (Math.abs(dy) > 10 || Math.abs(dx) > 12) { clearTimeout(rg.t); rg = null; return; }
+  }
+  if (rg.mode === 'held' && Math.hypot(dx, dy) > 8) {      // appui long + glisser = déplacer
+    const r = rg.row; r.classList.remove('held'); rg = null;
+    startDrag(r, e, r);
+  } else if (rg.mode === 'swipe') moveSwipe(rg, dx);
+});
+function rgEnd(e) {
+  if (!rg || e.pointerId !== rg.pid) return;
+  clearTimeout(rg.t);
+  const g = rg; rg = null;
+  g.row.classList.remove('held');
+  if (g.mode) swallowUntil = Date.now() + 450;
+  if (g.mode === 'held' && e.type === 'pointerup') openProductMenu(byId(g.row.dataset.id));
+  else if (g.mode === 'swipe') endSwipe(g, e.type === 'pointerup');
+}
+document.addEventListener('pointerup', rgEnd);
+document.addEventListener('pointercancel', rgEnd);
+// pendant un geste, la page ne défile pas
+document.addEventListener('touchmove', e => { if (drag || (rg && rg.mode)) e.preventDefault(); }, { passive: false });
+function startSwipe(g) {
+  const r = g.row, bg = document.createElement('div');
+  bg.className = 'swipe-bg';
+  bg.style.top = r.offsetTop + 'px'; bg.style.height = r.offsetHeight + 'px';
+  bg.innerHTML = `<span class="sw-del">${ic('trash')}Supprimer</span><span class="sw-edit">Modifier${ic('edit')}</span>`;
+  r.parentElement.insertBefore(bg, r);
+  g.bg = bg; r.classList.add('swiping');
+}
+function moveSwipe(g, dx) {
+  g.dx = dx;
+  g.row.style.transform = `translateX(${dx}px)`;
+  const armed = Math.abs(dx) > Math.min(130, g.row.offsetWidth * 0.3);
+  if (armed !== !!g.armed) { g.armed = armed; if (armed) buzz(); }
+  g.bg.className = 'swipe-bg ' + (dx > 0 ? 'to-del' : 'to-edit') + (armed ? ' armed' : '');
+}
+function endSwipe(g, ok) {
+  const r = g.row, p = byId(r.dataset.id);
+  r.classList.remove('swiping');
+  const cleanup = () => { r.style.transition = ''; r.style.transform = ''; if (g.bg) g.bg.remove(); };
+  if (ok && g.armed && g.dx > 0 && p) {
+    r.style.transition = 'transform .18s ease-in'; r.style.transform = 'translateX(110%)';
+    setTimeout(() => { cleanup(); bulkDelete([p.id]); }, 180);
+    return;
+  }
+  r.style.transition = 'transform .18s ease-out'; r.style.transform = '';
+  setTimeout(cleanup, 190);
+  if (ok && g.armed && g.dx < 0 && p) openProductModal(p);
+}
+
+/* ---- Appui long : menu (Commande, Fournisseurs) ---- */
 const LONG_PRESS = [
-  ['#products .prow', el => { if (!sel.on) enterSelect(el.dataset.id); }],
   ['#order-list .row', el => openProductMenu(byId(el.dataset.id))],
   ['#suppliers .supcard[data-sid]', el => openSupplierMenu(supById(el.dataset.sid))]
 ];
-let lp = null, swallowUntil = 0;
+let lp = null;
 document.addEventListener('pointerdown', e => {
   if (drag || e.button > 0 || e.target.closest('button, input, select, textarea, label, [data-grip]')) return;
   for (const [s, fn] of LONG_PRESS) {
     const el = e.target.closest(s);
     if (!el) continue;
-    if (s === '#products .prow' && sel.on) return;
     lp = { x: e.clientX, y: e.clientY, fired: false, t: setTimeout(() => { if (!lp) return; lp.fired = true; buzz(); fn(el); }, 480) };
     return;
   }
@@ -2173,7 +2340,7 @@ const lpEnd = () => { if (!lp) return; clearTimeout(lp.t); if (lp.fired) swallow
 document.addEventListener('pointerup', lpEnd);
 document.addEventListener('pointercancel', lpEnd);
 window.addEventListener('scroll', () => { if (lp && !lp.fired) { clearTimeout(lp.t); lp = null; } }, { passive: true });
-document.addEventListener('click', e => { if (Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; } }, true);
+document.addEventListener('click', e => { if (Date.now() < swallowUntil && !e.target.closest('#toast, #modal')) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; } }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest('.prow, .row, .supcard, [data-grip]')) e.preventDefault(); });
 
 /* ---------- Import / export de la liste bloc-notes ---------- */
