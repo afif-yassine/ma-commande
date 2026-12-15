@@ -29,26 +29,39 @@ html,body{margin:0}
 body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);
   padding-bottom:calc(150px + env(safe-area-inset-bottom));min-height:100vh}
 body.noscroll{overflow:hidden}
+body.is-dragging{-webkit-user-select:none;user-select:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* ---------- En-tête ---------- */
-.top{position:sticky;top:0;z-index:20;background:var(--bar);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.top{position:sticky;top:0;z-index:20;background:var(--bar);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);transition:background .2s}
+.selecting .top{background:#2f3d38}
 .top-row{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
-.top h1{font-size:19px;margin:0;font-weight:650;flex:1;letter-spacing:.1px}
-.top .install{background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:6px 12px;font-size:14px;color:#fff;display:flex;gap:6px;align-items:center}
+.top h1{font-size:19px;margin:0;font-weight:650;flex:1;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .install,.top .top-pill{background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:6px 12px;font-size:14px;color:#fff;display:flex;gap:6px;align-items:center;font-weight:600}
+.top-btn{border:0;background:transparent;color:#fff;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;padding:0;margin:-4px 0 -4px -8px}
 .tools{padding:0 12px 10px}
-.search{display:flex;align-items:center;gap:8px;background:#fff;color:#15201c;border-radius:12px;padding:0 10px;height:44px}
+.search{display:flex;align-items:center;gap:8px;background:#fff;color:#15201c;border-radius:12px;padding:0 6px 0 10px;height:44px}
 .search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;height:100%;color:#15201c;min-width:0}
 .search input::-webkit-search-cancel-button{display:none}
-.search .clear{border:0;background:#e9eeec;border-radius:999px;width:26px;height:26px;display:grid;place-items:center;padding:0;color:#15201c}
+.search .clear{border:0;background:#e9eeec;border-radius:999px;width:26px;height:26px;display:grid;place-items:center;padding:0;color:#15201c;flex:none}
 .search .clear .ic{width:14px;height:14px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.search .scan{border:0;background:var(--bar);color:#fff;border-radius:9px;height:34px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex:none}
+.search .scan .ic{width:18px;height:18px}
+.search.light{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.search.light input{color:var(--ink)}
+.search.light .clear{background:var(--surface-2);color:var(--ink)}
+.search.light>.ic{color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none;align-items:center}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
 .chip.on{background:#fff;color:var(--bar);border-color:#fff;font-weight:600}
+.chip.selchip{display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 10px;height:34px}
+.chip.selchip .ic{width:16px;height:16px}
+.chip.selchip select{background:transparent;border:0;color:inherit;font-size:14px;font-weight:600;max-width:52vw;outline:none;padding:6px 4px;height:100%}
+select option{color:#15201c;background:#fff}
 
 main{max-width:720px;margin:0 auto;padding:12px}
 
@@ -57,6 +70,7 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;
   min-height:46px;padding:10px 14px;font-weight:600;font-size:15px;text-decoration:none}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 .btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
 .btn.success{background:var(--soft);border-color:transparent;color:var(--soft-ink)}
@@ -64,17 +78,28 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .btn.ghost{background:transparent;border-color:transparent}
 .btn.danger{color:var(--danger)}
 .btn.block{display:flex;width:100%;margin-top:10px}
-.icon-btn{border:0;background:transparent;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted);padding:0}
+.icon-btn{border:0;background:transparent;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted);padding:0;flex:none}
 .icon-btn:active{background:var(--surface-2)}
 .icon-btn:disabled{opacity:.3}
 .icon-btn.del{color:var(--danger)}
 .link-btn{border:0;background:transparent;color:var(--primary);font-weight:600;padding:12px 14px;width:100%;text-align:left;font-size:15px}
 .muted{color:var(--muted)}
 .small{font-size:14px}
+.spacer{flex:1}
 .field{display:block;margin:12px 0}
 .field>span{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--muted)}
 .field input,.field select,.field textarea,textarea.input{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px;font-size:16px;outline:none}
 .field input:focus,.field select:focus,.field textarea:focus,textarea.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+.hint .ic,.tip .ic{width:15px;height:15px;vertical-align:-3px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,#8a9692);flex:none}
+.dot.big{width:14px;height:14px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:#fff4e0;color:#8a4b00;line-height:1.5}
+.tag .ic{width:13px;height:13px}
+.tag.code{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);padding:1px 6px}
+@media (prefers-color-scheme:dark){.tag{background:#3a2a10;color:#ffcf85}}
+.stag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;border-radius:999px;padding:1px 8px 1px 6px;line-height:1.5;
+  background:var(--surface-2);background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--ink);color:color-mix(in srgb,var(--c) 75%,var(--ink));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
 
 /* ---------- Commande ---------- */
 .cat{margin-bottom:12px}
@@ -85,11 +110,15 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .cat-name{flex:1;text-transform:uppercase;letter-spacing:.4px;font-size:14.5px}
 .badge{font-size:13px;font-weight:600;background:var(--surface-2);color:var(--muted);border-radius:999px;padding:2px 10px;border:1px solid var(--line)}
 .badge.has{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.fmt-head{padding:5px 14px 4px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.3px;background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cat-body .fmt-head{border-bottom:0}
+.drag-list .fmt-head{display:none}
 .row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-top:1px solid var(--line);min-height:58px;transition:background .15s}
 .row.on{background:var(--soft)}
 .row.on .pname{font-weight:650;color:var(--soft-ink)}
-.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pname{overflow-wrap:anywhere}
+.pline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
 .unit-pill{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;
   display:inline-flex;align-items:center;gap:6px;min-height:26px}
 .unit-pill .swap{opacity:.6;font-size:12px}
@@ -98,8 +127,6 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .unit-pill:active{transform:scale(.95)}
 .rl b.is-pack{color:#a35a00}
 @media (prefers-color-scheme:dark){.rl b.is-pack{color:#ffcf85}}
-.tag{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:#fff4e0;color:#8a4b00;vertical-align:1px}
-@media (prefers-color-scheme:dark){.tag{background:#3a2a10;color:#ffcf85}}
 .stepper{display:flex;align-items:center;gap:4px;flex:none}
 .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0}
 .stepper button.plus{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
@@ -107,24 +134,33 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .qty{width:58px;height:42px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:17px;font-weight:650;outline:none;padding:0 4px}
 .qty:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
 .row.on .qty{border-color:var(--primary)}
+@keyframes flash{0%,30%{background:#fde68a}100%{background:transparent}}
+.flash{animation:flash 1.6s ease-out}
 .empty-msg{text-align:center;color:var(--muted);padding:30px 10px}
 .empty{padding:28px 20px;text-align:center}
 .empty h2{margin:8px 0 6px;font-size:20px}
 .empty-ic{width:64px;height:64px;border-radius:18px;background:var(--soft);color:var(--primary);display:grid;place-items:center;margin:0 auto}
 .empty-ic .ic{width:32px;height:32px}
 
-.orderbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:25;max-width:696px;margin:0 auto;
-  background:#14201c;color:#fff;border-radius:16px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.orderbar,.selbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:25;max-width:696px;margin:0 auto;
+  background:#14201c;color:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.orderbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px}
 .orderbar span{flex:1;font-weight:600;font-size:15px}
 .orderbar .btn{min-height:42px;border:0;background:#fff;color:#14201c}
+.selbar{display:flex;padding:6px;left:8px;right:8px}
+.selbar button{flex:1;min-width:0;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:7px 2px;border-radius:10px}
+.selbar button:active{background:rgba(255,255,255,.12)}
+.selbar button:disabled{opacity:.35}
+.selbar button.del{color:#ff9a8f}
 
 /* ---------- Onglets ---------- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:flex;
   padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;font-size:12px;font-weight:600;color:var(--muted);position:relative}
+.tabs button{flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;font-size:11px;font-weight:600;color:var(--muted);position:relative}
+.tabs button .lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
 .tabs button .ic{width:23px;height:23px}
 .tabs button.active{color:var(--primary)}
-.tabs button.active::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--primary)}
+.tabs button.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--primary)}
 .tab-badge{position:absolute;top:4px;left:calc(50% + 6px);background:#e5484d;color:#fff;font-size:11px;line-height:18px;min-width:18px;height:18px;border-radius:9px;padding:0 5px}
 
 /* ---------- Récap ---------- */
@@ -132,25 +168,75 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .recap-title{font-size:18px;font-weight:700}
 .recap-total{text-align:right;font-size:14px;color:var(--muted);white-space:nowrap}
 .recap-total b{color:var(--ink);font-size:16px}
-.rg{padding:6px 16px 10px}
+.prog{margin-top:4px;font-weight:600;color:var(--soft-ink)}
+.rsec+.rsec{border-top:6px solid var(--surface-2)}
+.rsec-head{display:flex;align-items:center;gap:8px;padding:10px 6px 0 16px}
+.rsec-head b{text-transform:uppercase;letter-spacing:.4px;font-size:15px}
+.rg{padding:4px 16px 10px}
 .rg h3{margin:10px 0 4px;font-size:13.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--primary)}
 .rl{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
 .rl:last-child{border-bottom:0}
 .rl b{font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
+.rl.ck{width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left;align-items:center;font-size:15px;padding:9px 0;gap:10px}
+.rl.ck .nm{flex:1;min-width:0}
+.rl .box{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
+.rl .box .ic{width:14px;height:14px;stroke-width:3;opacity:0}
+.rl.done .box{background:var(--primary);border-color:var(--primary)}
+.rl.done .box .ic{opacity:1}
+.rl.done .nm,.rl.done b{text-decoration:line-through;opacity:.5}
 .recap-note{padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
 .actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tip{margin:10px 4px}
 
 /* ---------- Produits ---------- */
-.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-.pcat{margin-top:12px}
-.pcat-head{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
-.pcat-head b{text-transform:uppercase;letter-spacing:.4px;font-size:14px}
-.pcat-head .count{margin-left:6px;font-size:13px}
-.spacer{flex:1}
-.prow{display:flex;align-items:center;gap:2px;padding:4px 6px 4px 14px;border-bottom:1px solid var(--line);min-height:50px}
-.prow span{flex:1;min-width:0;overflow-wrap:anywhere}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pfilter{display:flex;gap:8px;margin:10px 0 4px;align-items:center}
+.pfilter .search{flex:1;min-width:0}
+.pill-select{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;height:44px;padding:0 6px 0 10px;max-width:46%;color:var(--muted);flex:none}
+.pill-select select{border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink);min-width:0;width:100%;outline:none;padding:8px 0}
+.pill-select.on{border-color:var(--primary);background:var(--soft)}
+.stats{margin:8px 2px}
+.pcat{margin-top:12px;overflow:visible}
+.pcat-head{display:flex;align-items:center;gap:6px;padding:6px 4px 6px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0}
+.pcat-head b{text-transform:uppercase;letter-spacing:.4px;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.pcat-head .count{font-size:13px;flex:none}
+.sort-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;flex:none}
+.sort-chip .ic{width:15px;height:15px}
+.sort-chip.manual{color:var(--ink)}
+.sel-only{display:none!important}
+.selecting .sel-only{display:inline-flex!important}
+.selecting .no-sel,.selecting .pcat-head [data-act=csort],.selecting .addin{display:none}
+.prow{display:flex;align-items:center;gap:2px;padding:2px 2px 2px 0;border-bottom:1px solid var(--line);min-height:54px;background:var(--surface);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;position:relative}
+.pmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 0}
+.pn{overflow-wrap:anywhere}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+.grip{border:0;background:transparent;width:38px;height:48px;display:grid;place-items:center;color:var(--muted);touch-action:none;cursor:grab;padding:0;flex:none;opacity:.75}
+.grip:active{cursor:grabbing}
+.cbox{display:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);place-items:center;margin:0 10px 0 12px;flex:none;color:#fff}
+.cbox .ic{width:16px;height:16px;stroke-width:3;opacity:0}
+.selecting .prow .cbox{display:grid}
+.selecting .prow .grip,.selecting .prow [data-act=pmenu]{display:none}
+.prow.selected{background:var(--soft)}
+.prow.selected .cbox{background:var(--primary);border-color:var(--primary)}
+.prow.selected .cbox .ic{opacity:1}
+.dragging{z-index:45;box-shadow:0 10px 30px rgba(0,0,0,.28)!important;background:var(--surface)!important;border-radius:12px;transition:none!important;opacity:.97}
 .settings{margin-top:16px;padding:0 14px 14px}
 .settings summary{padding:14px 0 4px;font-weight:700;cursor:pointer}
+
+/* ---------- Fournisseurs ---------- */
+.supcard{display:flex;align-items:center;gap:8px;padding:8px 2px 8px 0;margin-bottom:10px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.supcard.none{padding:12px 10px 12px 16px;border-style:dashed}
+.sinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sinfo b{font-size:16px;overflow-wrap:anywhere}
+.intro{padding:18px;text-align:left}
+.intro h2{margin:0 0 6px;font-size:18px}
+.intro ol{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.colors{display:flex;gap:12px;flex-wrap:wrap}
+.color{position:relative}
+.color input{position:absolute;opacity:0;pointer-events:none}
+.color span{display:block;width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.color input:checked+span{box-shadow:0 0 0 3px var(--c)}
 
 /* ---------- Historique ---------- */
 .hcard{padding:14px;margin-bottom:12px}
@@ -163,13 +249,25 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(8,14,12,.5);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
 .sheet{background:var(--surface);width:100%;max-width:560px;border-radius:20px 20px 0 0;max-height:92vh;display:flex;flex-direction:column;animation:up .2s ease-out}
 .sheet-head{display:flex;align-items:center;padding:14px 8px 4px 18px}
-.sheet-head h2{flex:1;margin:0;font-size:18px}
-.sheet-body{padding:4px 18px 8px;overflow:auto}
+.sheet-head h2{flex:1;margin:0;font-size:18px;overflow-wrap:anywhere}
+.sheet-body{padding:4px 18px 8px;overflow:auto;overscroll-behavior:contain}
 .sheet-actions{display:flex;gap:10px;padding:10px 18px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-.sheet-actions .btn{flex:1}
+.sheet-actions .btn{flex:1;padding:10px 8px}
+.sheet-body:last-child{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 @media (min-width:640px){.modal{align-items:center}.sheet{border-radius:20px}}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(40px);opacity:.6}}
+.menu{display:flex;flex-direction:column;margin:0 -8px}
+.mi{display:flex;align-items:center;gap:14px;border:0;background:transparent;padding:12px 10px;border-radius:12px;text-align:left;font-size:16px;width:100%;color:var(--ink)}
+.mi:active{background:var(--surface-2)}
+.mi>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mi .ic{color:var(--muted)}
+.mi.danger,.mi.danger .ic{color:var(--danger)}
+.mi.accent,.mi.accent .ic{color:var(--primary);font-weight:600}
+.mi.cur{font-weight:700}
+.mi.cur>.ic:last-child{color:var(--primary)}
+.mi:disabled{opacity:.35}
+.mi small{font-size:13px}
 .preview{margin:10px 0;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14px}
 .preview:empty{display:none}
 .preview .pv-cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -180,11 +278,39 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .seg{display:grid;gap:8px;margin-top:6px}
 .seg label{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px}
 .seg label:has(input:checked){border-color:var(--primary);background:var(--soft)}
-.seg input{accent-color:var(--primary);width:18px;height:18px}
+.seg input{accent-color:var(--primary);width:18px;height:18px;flex:none}
 .seg-row{grid-template-columns:1fr 1fr}
+.check{display:flex;gap:10px;align-items:center;margin:14px 2px 4px;font-size:15px}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+.qbig{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}
+.qbig button{width:58px;height:58px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0}
+.qbig button .ic{width:26px;height:26px}
+.qbig button.plus{background:var(--primary);color:#fff;border-color:var(--primary)}
+.qbig input{width:100px;height:58px;text-align:center;font-size:26px;font-weight:700;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);outline:none}
+.assoc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px dashed var(--primary);background:var(--soft);color:var(--soft-ink);border-radius:12px;padding:10px 12px;margin:6px 0 2px;font-size:14px}
+.look{font-size:13.5px;margin:-6px 2px 4px;color:var(--muted)}
+.look.ok{color:var(--soft-ink);font-weight:600}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.codes:empty{display:none}
+.code-chip{display:inline-flex;align-items:center;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.code-chip button{border:0;background:transparent;width:28px;height:28px;display:grid;place-items:center;color:var(--muted);padding:0}
+.code-chip .ic{width:15px;height:15px}
+.code-add{display:flex;gap:8px}
+.field .code-add input{flex:1;min-width:0;width:auto}
+.code-add .btn{min-height:46px;flex:none}
+.olist .orow{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 0;border-bottom:1px solid var(--line);background:var(--surface);min-height:50px}
+.olist .orow span:first-of-type{flex:1;font-weight:600}
+
+/* ---------- Scanner (version web) ---------- */
+.scanner{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.scanner video{flex:1;width:100%;min-height:0;object-fit:cover}
+.scan-frame{position:absolute;left:8%;right:8%;top:32%;height:24%;border:3px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none}
+.scan-tip{position:absolute;top:calc(22px + env(safe-area-inset-top));left:16px;right:16px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+.scan-bar{display:flex;gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#000}
+.scan-bar .btn{flex:1}
 
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#14201c;color:#fff;padding:10px 16px;border-radius:12px;
-  font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
+  font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Impression : seulement le récap ---------- */
@@ -193,7 +319,7 @@ main{max-width:720px;margin:0 auto;padding:12px}
   body *{visibility:hidden}
   #print-area,#print-area *{visibility:visible}
   #print-area{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0;color:#000}
-  .top,.tabs,.orderbar{display:none}
+  .top,.tabs,.orderbar,.selbar,.no-print{display:none!important}
 }
 </style>
 </head>
@@ -204,6 +330,7 @@ main{max-width:720px;margin:0 auto;padding:12px}
   <symbol id="i-recap" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9.5 4.6 4h14.8L21 9.5M3 9.5h18M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12.5V20h14v-7.5M10 20v-5h4v5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -211,6 +338,13 @@ main{max-width:720px;margin:0 auto;padding:12px}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-totop" viewBox="0 0 24 24"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></symbol>
+  <symbol id="i-tobottom" viewBox="0 0 24 24"><path d="M5 20h14M12 4v11M7 11l5 5 5-5"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.2"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h11M3 12h8M3 18h5M18 5v14M15 16l3 3 3-3"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M14 8v8M17 8v8"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
@@ -219,7 +353,7 @@ main{max-width:720px;margin:0 auto;padding:12px}
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2-5.4A8.4 8.4 0 1 1 21 11.5Z"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
@@ -227,7 +361,9 @@ main{max-width:720px;margin:0 auto;padding:12px}
 
 <header class="top">
   <div class="top-row">
+    <button class="top-btn" id="sel-close" hidden aria-label="Quitter la sélection"><svg class="ic"><use href="#i-x"/></svg></button>
     <h1 id="title">Ma commande</h1>
+    <button class="top-pill" id="sel-all" hidden>Tout</button>
     <button class="install" id="install" hidden><svg class="ic"><use href="#i-phone"/></svg>Installer</button>
   </div>
   <div class="tools" id="order-tools" hidden>
@@ -235,6 +371,7 @@ main{max-width:720px;margin:0 auto;padding:12px}
       <svg class="ic" style="color:#5d6b66"><use href="#i-search"/></svg>
       <input id="q" type="search" placeholder="Rechercher un produit…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un produit">
       <button class="clear" id="q-clear" hidden aria-label="Effacer la recherche"><svg class="ic"><use href="#i-x"/></svg></button>
+      <button class="scan" id="o-scan" aria-label="Scanner un code-barres"><svg class="ic"><use href="#i-barcode"/></svg>Scanner</button>
     </div>
     <div class="chips" id="chips"></div>
   </div>
@@ -244,6 +381,7 @@ main{max-width:720px;margin:0 auto;padding:12px}
   <section class="view" id="view-order"><div id="order-list"></div></section>
   <section class="view" id="view-recap" hidden><div id="recap"></div></section>
   <section class="view" id="view-products" hidden><div id="products"></div></section>
+  <section class="view" id="view-suppliers" hidden><div id="suppliers"></div></section>
   <section class="view" id="view-history" hidden><div id="history"></div></section>
 </main>
 
@@ -252,14 +390,32 @@ main{max-width:720px;margin:0 auto;padding:12px}
   <button class="btn" data-go="recap">Voir le récap <svg class="ic"><use href="#i-recap"/></svg></button>
 </div>
 
+<div class="selbar" id="selbar" hidden>
+  <button data-sel="top"><svg class="ic"><use href="#i-totop"/></svg>En haut</button>
+  <button data-sel="bottom"><svg class="ic"><use href="#i-tobottom"/></svg>En bas</button>
+  <button data-sel="cat"><svg class="ic"><use href="#i-folder"/></svg>Catégorie</button>
+  <button data-sel="sup"><svg class="ic"><use href="#i-store"/></svg>Fournisseur</button>
+  <button data-sel="del" class="del"><svg class="ic"><use href="#i-trash"/></svg>Supprimer</button>
+</div>
+
 <nav class="tabs" aria-label="Navigation">
-  <button data-view="order"><svg class="ic"><use href="#i-order"/></svg>Commande</button>
-  <button data-view="recap"><svg class="ic"><use href="#i-recap"/></svg>Récap<span class="tab-badge" id="tab-badge" hidden></span></button>
-  <button data-view="products"><svg class="ic"><use href="#i-box"/></svg>Produits</button>
-  <button data-view="history"><svg class="ic"><use href="#i-clock"/></svg>Historique</button>
+  <button data-view="order"><svg class="ic"><use href="#i-order"/></svg><span class="lbl">Commande</span></button>
+  <button data-view="recap"><svg class="ic"><use href="#i-recap"/></svg><span class="lbl">Récap</span><span class="tab-badge" id="tab-badge" hidden></span></button>
+  <button data-view="products"><svg class="ic"><use href="#i-box"/></svg><span class="lbl">Produits</span></button>
+  <button data-view="suppliers"><svg class="ic"><use href="#i-store"/></svg><span class="lbl">Fournisseurs</span></button>
+  <button data-view="history"><svg class="ic"><use href="#i-clock"/></svg><span class="lbl">Historique</span></button>
 </nav>
 
 <div class="modal" id="modal" hidden></div>
+<div class="scanner" id="scanner" hidden>
+  <video id="scan-video" playsinline muted></video>
+  <div class="scan-frame"></div>
+  <div class="scan-tip">Place le code-barres dans le cadre</div>
+  <div class="scan-bar">
+    <button class="btn" id="scan-type">Taper le code</button>
+    <button class="btn primary" id="scan-x">Fermer</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="restore-file" accept=".json,application/json" hidden>
 
@@ -343,10 +499,13 @@ function parseList(text) {
 /*PARSER-END*/
 
 /* =====================================================================
-   État & stockage (tout reste sur le téléphone, dans le navigateur)
+   État & stockage (tout reste sur le téléphone)
    ===================================================================== */
 const KEY = 'ma-commande.v1';
+const KEY_BEFORE = KEY + '.avant-v2';
 const NOCAT = 'Sans catégorie';
+const NOSUP = 'Sans fournisseur';
+const SUP_COLORS = ['#2563eb', '#d97706', '#7c3aed', '#db2777', '#059669', '#dc2626', '#0891b2', '#65a30d'];
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -359,22 +518,53 @@ const fmtQty = n => String(round(n)).replace('.', ',');
 const parseQty = s => { const n = parseFloat(String(s).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) && n > 0 ? round(n) : 0; };
 const plural = (n, w) => `${fmtQty(n)} ${w}${n > 1 ? 's' : ''}`;
 const fmtDate = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const cleanCode = c => String(c ?? '').replace(/\s+/g, '').slice(0, 64);
+const clean1 = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 
-function blank() { return { products: [], categories: [], order: {}, note: '', shop: '', history: [], collapsed: {} }; }
+function blank() {
+  return { v: 2, products: [], categories: [], suppliers: [], catSort: {}, order: {}, note: '', shop: '', history: [], collapsed: {} };
+}
+// Met les anciennes données au nouveau format, sans rien perdre.
 function migrate(d) {
   d = Object.assign(blank(), d);
-  d.products.forEach(p => { if (p.unit !== 'pack') p.unit = 'u'; p.packSize = +p.packSize || 0; });
+  ['products', 'categories', 'suppliers', 'history'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+  ['catSort', 'order', 'collapsed'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+  d.suppliers = d.suppliers.filter(s => s && s.id && s.name).map((s, i) => ({
+    id: String(s.id), name: String(s.name), phone: String(s.phone || ''), note: String(s.note || ''),
+    color: Number.isInteger(s.color) ? s.color % SUP_COLORS.length : i % SUP_COLORS.length
+  }));
+  const sids = new Set(d.suppliers.map(s => s.id));
+  d.products = d.products.filter(p => p && p.id && p.name);
+  d.products.forEach(p => {
+    p.id = String(p.id); p.name = String(p.name); p.category = String(p.category || NOCAT);
+    if (p.unit !== 'pack') p.unit = 'u';
+    p.packSize = +p.packSize || 0;
+    p.supplier = sids.has(p.supplier) ? p.supplier : '';
+    p.codes = Array.isArray(p.codes) ? [...new Set(p.codes.map(cleanCode).filter(Boolean))] : [];
+  });
+  d.categories = d.categories.filter(c => typeof c === 'string' && c);
+  const ids = new Set(d.products.map(p => p.id));
   for (const id in d.order) {                       // ancienne forme : { id: 3 }
     if (typeof d.order[id] === 'number') d.order[id] = { q: d.order[id], u: 'u' };
-    if (!d.order[id] || !(d.order[id].q > 0)) delete d.order[id];
+    const o = d.order[id];
+    if (!o || !(o.q > 0) || !ids.has(id)) { delete d.order[id]; continue; }
+    o.u = o.u === 'pack' ? 'pack' : 'u'; o.done = !!o.done;
   }
-  d.history.forEach(h => (h.groups || []).forEach(g => g.items.forEach(it => { if (!it.unit) it.unit = 'u'; })));
+  d.history = d.history.filter(h => h && Array.isArray(h.groups));
+  d.history.forEach(h => h.groups.forEach(g => { g.items = Array.isArray(g.items) ? g.items : []; g.items.forEach(it => { if (!it.unit) it.unit = 'u'; }); }));
+  d.v = 2;
   return d;
 }
 function load() {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && Array.isArray(d.products)) return migrate(d);
+    const raw = localStorage.getItem(KEY);
+    const d = raw && JSON.parse(raw);
+    if (d && Array.isArray(d.products)) {
+      if (d.v !== 2 && d.products.length && !localStorage.getItem(KEY_BEFORE)) {
+        try { localStorage.setItem(KEY_BEFORE, raw); } catch (e) { /* pas grave */ }   // copie de sécurité avant la mise à jour
+      }
+      return migrate(d);
+    }
   } catch (e) { /* données illisibles : on repart de zéro */ }
   return blank();
 }
@@ -384,24 +574,124 @@ function save() {
   catch (e) { toast('Impossible d’enregistrer (stockage plein ?)'); }
 }
 
+/* ---- Catégories & fournisseurs ---- */
 function allCats() {
   const out = [...S.categories];
   S.products.forEach(p => { if (!out.includes(p.category)) out.push(p.category); });
   return out;
 }
-function catsInUse() { return allCats().filter(c => S.products.some(p => p.category === c)); }
+function catsInUse(pool = S.products) { return allCats().filter(c => pool.some(p => p.category === c)); }
 function ensureCategory(c) { if (!S.categories.includes(c)) S.categories.push(c); }
 function findCat(c) { return allCats().find(x => norm(x) === norm(c)) || c; }
-/* ---- Quantités : chaque ligne = { q: quantité, u: 'u' (unité) ou 'pack' } ---- */
+const byId = id => S.products.find(p => p.id === id);
+const supById = id => (id && S.suppliers.find(s => s.id === id)) || null;
+const supColor = s => SUP_COLORS[((s && s.color) || 0) % SUP_COLORS.length];
+const findSup = name => S.suppliers.find(s => norm(s.name) === norm(name)) || null;
+const productByCode = code => (code && S.products.find(p => p.codes.includes(code))) || null;
+const inSup = (p, f) => f === '__none' ? !p.supplier : (!f || p.supplier === f);
+function nextColor() {
+  for (let i = 0; i < SUP_COLORS.length; i++) if (!S.suppliers.some(s => s.color === i)) return i;
+  return S.suppliers.length % SUP_COLORS.length;
+}
+function addSupplier(name, phone = '', note = '', color = nextColor()) {
+  const s = { id: uid(), name, phone, note, color };
+  S.suppliers.push(s);
+  return s;
+}
+function supTag(p) {
+  const s = supById(p.supplier);
+  return s ? `<span class="stag" style="--c:${supColor(s)}">${esc(s.name)}</span>` : '';
+}
+function supFilterHtml(id, value, cls) {
+  const none = S.products.some(p => !p.supplier);
+  return `<label class="${cls}">${ic('store')}<select id="${id}" aria-label="Filtrer par fournisseur">
+    <option value="">Tous les fournisseurs</option>
+    ${S.suppliers.map(s => `<option value="${esc(s.id)}"${value === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
+    ${none || value === '__none' ? `<option value="__none"${value === '__none' ? ' selected' : ''}>${NOSUP}</option>` : ''}
+  </select></label>`;
+}
+
+/* ---- Formats (25 cl, 1 L, 500 g…) et tri automatique ---- */
+const COLL = new Intl.Collator('fr', { numeric: true, sensitivity: 'base' });
+const SIZE_RE = /(\d+(?:[.,]\d+)?)\s*(ml|cl|dl|litres?|liters?|ltr|lt|l|kg|grammes?|grs|gr|g)(?![a-zà-ÿ])/gi;
+const sizeMemo = new Map();
+function sizeOf(name) {
+  if (sizeMemo.has(name)) return sizeMemo.get(name);
+  let m, last = null;
+  SIZE_RE.lastIndex = 0;
+  while ((m = SIZE_RE.exec(name))) last = m;
+  let r = null;
+  if (last) {
+    const n = parseFloat(last[1].replace(',', '.')), u = last[2].toLowerCase();
+    if (n > 0) {
+      let kind = 'v', base;
+      if (u === 'ml') base = n;
+      else if (u === 'cl') base = n * 10;
+      else if (u === 'dl') base = n * 100;
+      else if (u[0] === 'l') base = n * 1000;
+      else { kind = 'w'; base = u === 'kg' ? n * 1000 : n; }
+      base = round(base);
+      const f = x => String(round(x)).replace('.', ',');
+      const label = kind === 'v'
+        ? (base >= 1000 ? f(base / 1000) + ' L' : base % 10 === 0 ? f(base / 10) + ' cl' : f(base) + ' ml')
+        : (base >= 1000 ? f(base / 1000) + ' kg' : f(base) + ' g');
+      r = { kind, base, label, at: last.index, len: last[0].length };
+    }
+  }
+  sizeMemo.set(name, r);
+  return r;
+}
+function bareName(name) {
+  const s = sizeOf(name);
+  return s ? clean1(name.slice(0, s.at) + ' ' + name.slice(s.at + s.len)) : name;
+}
+const cmpName = (a, b) => COLL.compare(a.name, b.name);
+function cmpFormat(a, b) {
+  const sa = sizeOf(a.name), sb = sizeOf(b.name);
+  const ra = sa ? (sa.kind === 'v' ? 0 : 1) : 2, rb = sb ? (sb.kind === 'v' ? 0 : 1) : 2;
+  if (ra !== rb) return ra - rb;
+  if (sa && sb && sa.base !== sb.base) return sa.base - sb.base;
+  return COLL.compare(bareName(a.name), bareName(b.name)) || cmpName(a, b);
+}
+const SORTS = { format: 'Auto · format', name: 'Auto · A→Z', manual: 'Manuel' };
+const sortMode = cat => SORTS[S.catSort[cat]] ? S.catSort[cat] : 'format';
+// Produits d'une catégorie, dans l'ordre d'affichage (= ordre du parcours en magasin)
+function catProducts(cat, pool = S.products) {
+  const items = pool.filter(p => p.category === cat);
+  const m = sortMode(cat);
+  return m === 'manual' ? items : items.slice().sort(m === 'name' ? cmpName : cmpFormat);
+}
+const fmtKey = p => { const s = sizeOf(p.name); return s ? s.label : 'Autres'; };
+const fmtHead = k => `<div class="fmt-head">${esc(k)}</div>`;
+function rowsWithHeads(cat, items, rowFn) {
+  if (sortMode(cat) !== 'format' || new Set(items.map(fmtKey)).size < 2) return items.map(rowFn).join('');
+  let last = null, out = '';
+  for (const p of items) { const k = fmtKey(p); if (k !== last) { out += fmtHead(k); last = k; } out += rowFn(p); }
+  return out;
+}
+// Ordre manuel : la place dans S.products donne l'ordre dans la catégorie.
+function setCatOrder(cat, list) {
+  let k = 0;
+  S.products = S.products.map(p => p.category === cat ? list[k++] : p);
+  S.catSort[cat] = 'manual';
+}
+function reorderVisible(cat, ids) {
+  const cur = catProducts(cat);
+  const want = ids.map(id => cur.find(p => p.id === id)).filter(Boolean);
+  const set = new Set(want.map(p => p.id));
+  let k = 0;
+  setCatOrder(cat, cur.map(p => set.has(p.id) ? want[k++] : p));
+}
+
+/* ---- Quantités : chaque ligne = { q: quantité, u: 'u' ou 'pack', done: coché pendant les courses } ---- */
 const qOf = id => (S.order[id] && S.order[id].q) || 0;
+const isDone = id => !!(S.order[id] && S.order[id].done);
 const unitOf = p => (S.order[p.id] && S.order[p.id].u) || p.unit || 'u';
 const packLabel = p => 'Pack' + (p.packSize ? ' ×' + p.packSize : '');
-// "3 packs de 24" / "1 pack" / "12 unités"
 function fmtLine(qty, unit, packSize) {
   if (unit === 'pack') return `${plural(qty, 'pack')}${packSize ? ' de ' + packSize : ''}`;
   return plural(qty, 'unité');
 }
-// "5 packs + 12 unités"
 function fmtTotals(pk, u) {
   const parts = [];
   if (pk > 0) parts.push(plural(round(pk), 'pack'));
@@ -416,46 +706,88 @@ function sumItems(items) {
 function totals() {
   return sumItems(S.products.filter(p => qOf(p.id) > 0).map(p => ({ qty: qOf(p.id), unit: unitOf(p) })));
 }
+// Récap : fournisseur -> catégorie -> produits, dans l'ordre du parcours
 function recapGroups() {
-  return catsInUse()
-    .map(cat => ({ cat, items: S.products.filter(p => p.category === cat && qOf(p.id) > 0)
-      .map(p => ({ name: p.name, qty: qOf(p.id), unit: unitOf(p), packSize: p.packSize || 0 })) }))
-    .filter(g => g.items.length);
-}
-function recapText(groups, date, note, shop) {
-  let t = `🧾 *Bon de commande${shop ? ' — ' + shop : ''}*\n📅 ${fmtDate(date)}\n`;
-  const all = [];
-  for (const g of groups) {
-    t += `\n*${g.cat.toUpperCase()}*\n`;
-    for (const it of g.items) { t += `• ${it.name} : ${fmtLine(it.qty, it.unit, it.packSize)}\n`; all.push(it); }
+  const ordered = S.products.filter(p => qOf(p.id) > 0);
+  const out = [], cats = allCats();
+  for (const sid of [...S.suppliers.map(s => s.id), '']) {
+    const mine = ordered.filter(p => (supById(p.supplier) ? p.supplier : '') === sid);
+    if (!mine.length) continue;
+    const s = supById(sid);
+    for (const cat of cats) {
+      const items = catProducts(cat, mine);
+      if (items.length) out.push({ sid, sup: s ? s.name : (S.suppliers.length ? NOSUP : ''), cat,
+        items: items.map(p => ({ id: p.id, name: p.name, qty: qOf(p.id), unit: unitOf(p), packSize: p.packSize || 0 })) });
+    }
   }
-  const s = sumItems(all);
-  t += `\nTotal : ${plural(s.n, 'produit')} — ${fmtTotals(s.pk, s.u)}`;
+  return out;
+}
+function toSections(groups) {
+  const out = [];
+  for (const g of groups) {
+    let s = out[out.length - 1];
+    if (!s || s.sup !== (g.sup || '')) { s = { sup: g.sup || '', sid: g.sid || '', groups: [] }; out.push(s); }
+    s.groups.push(g);
+  }
+  return out;
+}
+function recapText(groups, date, note, shop, onlySup) {
+  let t = `🧾 *Bon de commande${shop ? ' — ' + shop : ''}*\n`;
+  if (onlySup) t += `🏪 *${onlySup}*\n`;
+  t += `📅 ${fmtDate(date)}\n`;
+  for (const s of toSections(groups)) {
+    if (s.sup && !onlySup) t += `\n━━━━━━━━━━━━\n🏪 *${s.sup.toUpperCase()}*\n━━━━━━━━━━━━\n`;
+    for (const g of s.groups) {
+      t += `\n*${g.cat.toUpperCase()}*\n`;
+      for (const it of g.items) t += `• ${it.name} : ${fmtLine(it.qty, it.unit, it.packSize)}\n`;
+    }
+  }
+  const tot = sumItems(groups.flatMap(g => g.items));
+  t += `\nTotal : ${plural(tot.n, 'produit')} — ${fmtTotals(tot.pk, tot.u)}`;
   if (note && note.trim()) t += `\n\n📝 ${note.trim()}`;
   return t;
 }
-function recapHtml(groups, date, note, shop) {
-  const s = sumItems(groups.flatMap(g => g.items));
-  return `
-    <div class="recap-head">
-      <div><div class="recap-title">${shop ? esc(shop) : 'Bon de commande'}</div><div class="muted small">${esc(fmtDate(date))}</div></div>
+function recapCard(groups, date, note, shop, live) {
+  const all = groups.flatMap(g => g.items), s = sumItems(all);
+  const doneN = live ? all.filter(it => isDone(it.id)).length : 0;
+  let h = `<div class="recap-head">
+      <div><div class="recap-title">${shop ? esc(shop) : 'Bon de commande'}</div><div class="muted small">${esc(fmtDate(date))}</div>
+        ${live ? `<div class="small prog" id="prog-all"${doneN ? '' : ' hidden'}>🛒 ${doneN} / ${s.n} pris</div>` : ''}</div>
       <div class="recap-total"><b>${s.n}</b> produit${s.n > 1 ? 's' : ''}
         ${s.pk > 0 ? `<br><b>${fmtQty(s.pk)}</b> pack${s.pk > 1 ? 's' : ''}` : ''}
         ${s.u > 0 ? `<br><b>${fmtQty(s.u)}</b> unité${s.u > 1 ? 's' : ''}` : ''}</div>
-    </div>
-    ${groups.map(g => `<div class="rg"><h3>${esc(g.cat)} <span class="muted">(${g.items.length})</span></h3>
-      ${g.items.map(it => `<div class="rl"><span>${esc(it.name)}</span><b class="${it.unit === 'pack' ? 'is-pack' : ''}">${esc(fmtLine(it.qty, it.unit, it.packSize))}</b></div>`).join('')}</div>`).join('')}
-    <div class="recap-note" id="recap-note" ${note && note.trim() ? '' : 'hidden'}><b>Note :</b> <span>${esc(note || '')}</span></div>`;
+    </div>`;
+  for (const sec of toSections(groups)) {
+    const items = sec.groups.flatMap(g => g.items);
+    h += `<div class="rsec" data-sid="${esc(sec.sid)}">`;
+    if (sec.sup) {
+      const sup = supById(sec.sid) || findSup(sec.sup);
+      const d = live ? items.filter(it => isDone(it.id)).length : 0;
+      h += `<div class="rsec-head"><span class="dot" style="--c:${sup ? supColor(sup) : '#8a9692'}"></span><b>${esc(sec.sup)}</b>
+        <span class="muted small" data-prog>${live ? `${d} / ${items.length} pris` : plural(items.length, 'produit')}</span><span class="spacer"></span>
+        ${live ? `<button class="icon-btn no-print" data-act="supshare" aria-label="Envoyer la liste ${esc(sec.sup)}">${ic('share')}</button>` : ''}</div>`;
+    }
+    h += sec.groups.map(g => `<div class="rg"><h3>${esc(g.cat)} <span class="muted">(${g.items.length})</span></h3>
+      ${g.items.map(it => {
+        const q = `<b class="${it.unit === 'pack' ? 'is-pack' : ''}">${esc(fmtLine(it.qty, it.unit, it.packSize))}</b>`;
+        return live
+          ? `<button class="rl ck${isDone(it.id) ? ' done' : ''}" data-id="${esc(it.id)}"><span class="box">${ic('check')}</span><span class="nm">${esc(it.name)}</span>${q}</button>`
+          : `<div class="rl"><span>${esc(it.name)}</span>${q}</div>`;
+      }).join('')}</div>`).join('');
+    h += `</div>`;
+  }
+  h += `<div class="recap-note" id="recap-note" ${note && note.trim() ? '' : 'hidden'}><b>Note :</b> <span>${esc(note || '')}</span></div>`;
+  return h;
 }
 
 /* =====================================================================
    Petits outils d'interface
    ===================================================================== */
 let toastT;
-function toast(msg) {
+function toast(msg, ms = 2400) {
   const t = $('#toast');
   t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
 }
 let modalState = null;
 function openModal({ title, body, actions = [], onClose }) {
@@ -474,7 +806,7 @@ function openModal({ title, body, actions = [], onClose }) {
     if (!b) return;
     const a = actions[+b.dataset.i];
     if (a.closeFirst) { const v = a.before ? a.before() : undefined; closeModal(false); a.act(v); return; }
-    const keep = await a.act();
+    const keep = await a.act();                       // true = la fenêtre reste (ou une autre l'a remplacée)
     if (keep !== true) closeModal(false);
   };
   setTimeout(() => {
@@ -499,18 +831,81 @@ function confirmBox(msg, ok = 'Confirmer', danger = false) {
     onClose: () => res(false)
   }));
 }
-function askText(title, label, value = '', placeholder = '') {
+function askText(title, label, value = '', placeholder = '', mode = 'text') {
   return new Promise(res => {
     openModal({
       title,
-      body: `<label class="field"><span>${esc(label)}</span><input type="text" id="m-ask" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>`,
-      actions: [{ label: 'Valider', cls: 'primary', closeFirst: true,
-        before: () => $('#m-ask').value.replace(/\s+/g, ' ').trim(), act: v => res(v) }],
+      body: `<label class="field"><span>${esc(label)}</span><input type="text" inputmode="${mode}" id="m-ask" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>`,
+      actions: [{ label: 'Valider', cls: 'primary', closeFirst: true, before: () => clean1($('#m-ask').value), act: v => res(v) }],
       onClose: () => res(null)
     });
     $('#m-ask').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('.sheet-actions .btn.primary').click(); } });
   });
 }
+// Menu d'actions (comme l'appui sur ⋮ dans Keep)
+function openMenu(title, items, sub = '') {
+  openModal({
+    title,
+    body: `${sub ? `<p class="muted small" style="margin:0 0 6px">${esc(sub)}</p>` : ''}<div class="menu">${items.map((it, i) =>
+      `<button class="mi${it.danger ? ' danger' : ''}" data-mi="${i}"${it.disabled ? ' disabled' : ''}>${ic(it.icon)}<span>${esc(it.label)}</span></button>`).join('')}</div>`
+  });
+  $('#modal .menu').addEventListener('click', e => {
+    const b = e.target.closest('[data-mi]');
+    if (!b) return;
+    closeModal(false);
+    items[+b.dataset.mi].act();
+  });
+}
+// Choisir une valeur dans une liste (catégorie, fournisseur…)
+function pickOne(title, options, { current = null, newLabel = '', newAsk = null } = {}) {
+  return new Promise(res => {
+    openModal({
+      title,
+      body: `<div class="menu">${options.map((o, i) => `<button class="mi${o.value === current ? ' cur' : ''}" data-pi="${i}">
+          ${o.dot ? `<span class="dot big" style="--c:${o.dot}"></span>` : ic(o.icon || 'folder')}<span>${esc(o.label)}</span>${o.value === current ? ic('check') : ''}</button>`).join('')}
+        ${newLabel ? `<button class="mi accent" data-pi="new">${ic('plus')}<span>${esc(newLabel)}</span></button>` : ''}</div>`,
+      onClose: () => res(null)
+    });
+    $('#modal .menu').addEventListener('click', async e => {
+      const b = e.target.closest('[data-pi]');
+      if (!b) return;
+      closeModal(false);
+      if (b.dataset.pi === 'new') {
+        const v = await askText(newAsk.title, newAsk.label, '', newAsk.ph);
+        res(v ? { isNew: true, name: v } : null);
+      } else res(options[+b.dataset.pi]);
+    });
+  });
+}
+function pickProduct(title) {
+  return new Promise(res => {
+    openModal({
+      title,
+      body: `<p class="muted small" style="margin:0 0 8px">Choisis le produit qui correspond à ce code-barres :</p>
+        <div class="search light" style="margin-bottom:6px">${ic('search')}<input type="text" id="m-pq" placeholder="Rechercher…" autocomplete="off"></div>
+        <div class="menu" id="m-plist"></div>`,
+      onClose: () => res(null)
+    });
+    const draw = () => {
+      const q = norm($('#m-pq').value);
+      const list = S.products.filter(p => !q || norm(p.name).includes(q))
+        .sort((a, b) => (a.codes.length > 0) - (b.codes.length > 0) || cmpName(a, b)).slice(0, 100);
+      $('#m-plist').innerHTML = list.map(p => {
+        const s = supById(p.supplier);
+        return `<button class="mi" data-pid="${esc(p.id)}">${ic(p.codes.length ? 'barcode' : 'box')}<span>${esc(p.name)}<br><small class="muted">${esc(p.category)}${s ? ' · ' + esc(s.name) : ''}</small></span></button>`;
+      }).join('') || '<p class="muted">Aucun produit trouvé.</p>';
+    };
+    draw();
+    $('#m-pq').addEventListener('input', draw);
+    $('#m-plist').addEventListener('click', e => {
+      const b = e.target.closest('[data-pid]');
+      if (!b) return;
+      const p = byId(b.dataset.pid);
+      closeModal(false); res(p || null);
+    });
+  });
+}
+
 /* ---- Application Android (Capacitor) : fonctions natives du téléphone ---- */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const plugin = name => (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
@@ -536,9 +931,14 @@ function shareText(t) {
   else if (navigator.share) navigator.share({ text: t }).catch(() => {});
   else openWhatsApp(t);
 }
-function openWhatsApp(t) {
-  const url = 'https://wa.me/?text=' + encodeURIComponent(t);
-  if (NATIVE) location.href = url;           // Android ouvre WhatsApp (ou le navigateur)
+function waNum(phone) {
+  let d = String(phone || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2);
+  return d.replace(/\D/g, '');
+}
+function openWhatsApp(t, num = '') {
+  const url = 'https://wa.me/' + (num || '') + (t ? '?text=' + encodeURIComponent(t) : '');
+  if (NATIVE) location.href = url;           // Android ouvre WhatsApp
   else window.open(url, '_blank');
 }
 async function download(name, content, type) {
@@ -555,59 +955,73 @@ async function download(name, content, type) {
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
 }
 const today = () => new Date().toISOString().slice(0, 10);
+function flashRow(id) {
+  requestAnimationFrame(() => {
+    const r = $$('.view:not([hidden]) [data-id]').find(el => el.dataset.id === id);
+    if (!r || !r.offsetParent) return;
+    r.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
+  });
+}
 
 /* =====================================================================
    Navigation
    ===================================================================== */
-const VIEWS = { order: 'Ma commande', recap: 'Récapitulatif', products: 'Mes produits', history: 'Historique' };
+const VIEWS = { order: 'Ma commande', recap: 'Récapitulatif', products: 'Mes produits', suppliers: 'Fournisseurs', history: 'Historique' };
+const renderers = () => ({ order: renderOrder, recap: renderRecap, products: renderProducts, suppliers: renderSuppliers, history: renderHistory });
 let current = 'order';
-const ui = { q: '', only: false };
-function go(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
+function go(v) {
+  if (location.hash !== '#' + v) history.pushState(null, '', '#' + v);
+  route();
+}
 function route() {
-  if (!$('#modal').hidden) closeModal(true);   // bouton retour du téléphone : ferme la fenêtre ouverte
+  if (scanClose) scanClose();
+  if (!$('#modal').hidden) closeModal(true);   // bouton retour : ferme la fenêtre ouverte
   const v = location.hash.slice(1);
   showView(VIEWS[v] ? v : 'order');
 }
 function showView(v) {
+  if (v !== 'products' && sel.on) exitSelect();
   current = v;
   $$('.view').forEach(s => { s.hidden = s.id !== 'view-' + v; });
   $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-  $('#title').textContent = VIEWS[v];
   if (v !== 'order') $('#order-tools').hidden = true;
-  ({ order: renderOrder, recap: renderRecap, products: renderProducts, history: renderHistory })[v]();
-  updateBar();
+  renderers()[v]();
+  updateBar(); updateSelUI();
   window.scrollTo(0, 0);
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-view]');
   if (t && t.closest('.tabs')) { go(t.dataset.view); return; }
   const g = e.target.closest('[data-go]');
   if (g) go(g.dataset.go);
 });
-function rerender() { showViewKeepScroll(); }
-function showViewKeepScroll() {
+function rerender() {
   const y = window.scrollY;
-  ({ order: renderOrder, recap: renderRecap, products: renderProducts, history: renderHistory })[current]();
-  updateBar();
+  renderers()[current]();
+  updateBar(); updateSelUI();
   window.scrollTo(0, y);
 }
 
 /* =====================================================================
    Vue COMMANDE
    ===================================================================== */
+const ui = { q: '', only: false, sup: '' };
+const orderPool = () => S.products.filter(p => inSup(p, ui.sup));
 function emptyHtml() {
   return `<div class="card empty">
     <div class="empty-ic">${ic('box')}</div>
     <h2>Ta liste de produits est vide</h2>
-    <p class="muted">Importe ta liste depuis le bloc-notes (.txt), ou ajoute tes produits un par un.</p>
-    <button class="btn primary block" data-act="import">${ic('upload')} Importer ma liste</button>
+    <p class="muted">Scanne tes produits, importe ta liste depuis le bloc-notes (.txt), ou ajoute-les un par un.</p>
+    <button class="btn primary block" data-act="scanadd">${ic('barcode')} Scanner un produit</button>
+    <button class="btn block" data-act="import">${ic('upload')} Importer ma liste</button>
     <button class="btn block" data-act="add">${ic('plus')} Ajouter un produit</button>
     <button class="link-btn" style="text-align:center" data-act="demo">Essayer avec une liste d’exemple</button>
   </div>`;
 }
 function badgeInfo(cat) {
-  const all = S.products.filter(p => p.category === cat);
+  const all = orderPool().filter(p => p.category === cat);
   const c = all.filter(p => qOf(p.id) > 0).length;
   return { text: c ? `${c} / ${all.length}` : String(all.length), has: c > 0 };
 }
@@ -618,8 +1032,9 @@ function unitPill(p) {
 }
 function rowHtml(p) {
   const q = qOf(p.id);
-  return `<div class="row${q > 0 ? ' on' : ''}" data-id="${p.id}">
-    <div class="pinfo"><span class="pname">${esc(p.name)}</span>${unitPill(p)}</div>
+  const st = !ui.sup && S.suppliers.length ? supTag(p) : '';
+  return `<div class="row${q > 0 ? ' on' : ''}" data-id="${esc(p.id)}">
+    <div class="pinfo"><span class="pname">${esc(p.name)}</span><span class="pline">${unitPill(p)}${st}</span></div>
     <div class="stepper">
       <button class="minus" data-act="dec" aria-label="Moins">${ic('minus')}</button>
       <input class="qty" inputmode="decimal" enterkeyhint="next" value="${q ? fmtQty(q) : ''}" placeholder="0" aria-label="Quantité ${esc(p.name)}" data-nofocus>
@@ -628,19 +1043,21 @@ function rowHtml(p) {
   </div>`;
 }
 function renderChips() {
-  $('#chips').innerHTML = `<button class="chip${ui.only ? ' on' : ''}" data-chip="__only">✓ Commandés seulement</button>` +
-    catsInUse().map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#chips').innerHTML = (S.suppliers.length ? supFilterHtml('osup', ui.sup, 'chip selchip' + (ui.sup ? ' on' : '')) : '') +
+    `<button class="chip${ui.only ? ' on' : ''}" data-chip="__only">✓ Commandés</button>` +
+    catsInUse(orderPool()).map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
 }
 function renderOrder() {
   const box = $('#order-list');
   $('#order-tools').hidden = !S.products.length;
   if (!S.products.length) { box.innerHTML = emptyHtml(); return; }
+  if (ui.sup && ui.sup !== '__none' && !supById(ui.sup)) ui.sup = '';
   renderChips();
-  const q = norm(ui.q);
+  const qs = ui.q.trim(), q = norm(qs), pool = orderPool();
   let html = '';
-  for (const cat of catsInUse()) {
-    let items = S.products.filter(p => p.category === cat);
-    if (q) items = items.filter(p => norm(p.name).includes(q) || norm(cat).includes(q));
+  for (const cat of catsInUse(pool)) {
+    let items = catProducts(cat, pool);
+    if (q) items = items.filter(p => norm(p.name).includes(q) || norm(cat).includes(q) || p.codes.includes(qs));
     if (ui.only) items = items.filter(p => qOf(p.id) > 0);
     if (!items.length) continue;
     const closed = !!S.collapsed[cat] && !q && !ui.only;
@@ -650,16 +1067,16 @@ function renderOrder() {
         <svg class="ic chev"><use href="#i-down"/></svg><span class="cat-name">${esc(cat)}</span>
         <span class="badge${b.has ? ' has' : ''}" data-badge>${b.text}</span>
       </button>
-      <div class="cat-body">${items.map(rowHtml).join('')}</div>
+      <div class="cat-body">${rowsWithHeads(cat, items, rowHtml)}</div>
     </section>`;
   }
-  box.innerHTML = html || `<p class="empty-msg">${ui.only ? 'Aucun produit commandé pour l’instant.' : 'Aucun produit ne correspond à « ' + esc(ui.q) + ' ».'}</p>`;
+  box.innerHTML = html || `<p class="empty-msg">${ui.only ? 'Aucun produit commandé pour l’instant.' : qs ? 'Aucun produit ne correspond à « ' + esc(qs) + ' ».' : 'Aucun produit pour ce fournisseur.'}</p>`;
 }
-function sectionOf(cat) { return $$('#order-list .cat').find(s => s.dataset.cat === cat); }
+const sectionOf = cat => $$('#order-list .cat').find(s => s.dataset.cat === cat);
 function updateRow(id) {
   const q = qOf(id);
-  const p = S.products.find(x => x.id === id);
-  const row = $(`#order-list .row[data-id="${id}"]`);
+  const p = byId(id);
+  const row = $$('#order-list .row').find(r => r.dataset.id === id);
   if (row) {
     row.classList.toggle('on', q > 0);
     const inp = row.querySelector('.qty');
@@ -672,14 +1089,15 @@ function updateRow(id) {
     el.textContent = b.text; el.classList.toggle('has', b.has);
   }
 }
-function setQty(id, v) {
-  const p = S.products.find(x => x.id === id);
-  if (v > 0) S.order[id] = { q: v, u: p ? unitOf(p) : 'u' }; else delete S.order[id];
+function setQty(id, v, u) {
+  const p = byId(id);
+  if (v > 0) S.order[id] = { q: v, u: u || (p ? unitOf(p) : 'u'), done: isDone(id) };
+  else delete S.order[id];
   save(); updateRow(id); updateBar();
 }
 // Bascule Unité <-> Pack ; le choix est retenu pour la prochaine commande.
 function toggleUnit(id) {
-  const p = S.products.find(x => x.id === id);
+  const p = byId(id);
   if (!p) return;
   const next = unitOf(p) === 'pack' ? 'u' : 'pack';
   p.unit = next;
@@ -714,6 +1132,7 @@ $('#order-list').addEventListener('click', e => {
     buzz();
   } else if (act === 'import') openImport();
   else if (act === 'add') openProductModal();
+  else if (act === 'scanadd') scanFlow('products');
   else if (act === 'demo') loadDemo();
 });
 $('#order-list').addEventListener('input', e => {
@@ -744,11 +1163,58 @@ $('#chips').addEventListener('click', e => {
   const sec = sectionOf(cat);
   if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - $('.top').offsetHeight - 10, behavior: 'smooth' });
 });
+$('#chips').addEventListener('change', e => {
+  if (e.target.id !== 'osup') return;
+  ui.sup = e.target.value; renderOrder(); updateBar(); window.scrollTo(0, 0);
+});
 $('#q').addEventListener('input', e => { ui.q = e.target.value; $('#q-clear').hidden = !ui.q; renderOrder(); });
 $('#q-clear').addEventListener('click', () => { ui.q = ''; $('#q').value = ''; $('#q-clear').hidden = true; renderOrder(); $('#q').focus(); });
+$('#o-scan').addEventListener('click', () => scanFlow('order'));
+
+// Fenêtre « quantité » (après un scan, ou appui long > Commander)
+function openQtySheet(p, fromScan) {
+  const cur = qOf(p.id), u = unitOf(p);
+  const start = fromScan ? Math.floor(cur) + 1 : (cur || 1);
+  const s = supById(p.supplier);
+  openModal({
+    title: p.name,
+    body: `<p class="muted small" style="margin:0">${esc(p.category)}${s ? ' · ' + esc(s.name) : ''}${cur ? ` · déjà commandé : ${esc(fmtLine(cur, u, p.packSize))}` : ''}</p>
+      <div class="qbig">
+        <button type="button" data-q="-1" aria-label="Moins">${ic('minus')}</button>
+        <input id="m-q" inputmode="decimal" value="${fmtQty(start)}" aria-label="Quantité" data-nofocus>
+        <button type="button" class="plus" data-q="1" aria-label="Plus">${ic('plus')}</button>
+      </div>
+      <div class="seg seg-row">
+        <label><input type="radio" name="m-qu" value="u"${u === 'pack' ? '' : ' checked'}> Unité</label>
+        <label><input type="radio" name="m-qu" value="pack"${u === 'pack' ? ' checked' : ''}> ${esc(packLabel(p))}</label>
+      </div>`,
+    actions: [
+      ...(fromScan ? [{ label: 'Valider + scanner', icon: 'barcode', act: () => { applyQty(p); setTimeout(() => scanFlow('order'), 80); } }] : []),
+      { label: 'Valider', cls: 'primary', act: () => { applyQty(p); } }
+    ]
+  });
+  $('.qbig').addEventListener('click', e => {
+    const b = e.target.closest('[data-q]');
+    if (!b) return;
+    const i = $('#m-q'), v = parseQty(i.value);
+    i.value = fmtQty(+b.dataset.q > 0 ? Math.floor(v) + 1 : Math.max(0, Math.ceil(v) - 1));
+    buzz();
+  });
+}
+function applyQty(p) {
+  const v = parseQty($('#m-q').value);
+  const u = ($('input[name=m-qu]:checked') || {}).value === 'pack' ? 'pack' : 'u';
+  p.unit = u;
+  setQty(p.id, v, u);
+  if (current === 'order') {
+    if (S.collapsed[p.category]) { delete S.collapsed[p.category]; save(); }
+    renderOrder(); updateBar(); flashRow(p.id);
+  }
+  toast(v > 0 ? `${p.name} : ${fmtLine(v, u, p.packSize)}` : `${p.name} : retiré de la commande`);
+}
 
 /* =====================================================================
-   Vue RÉCAP
+   Vue RÉCAP (+ mode courses : on coche ce qui est dans le chariot)
    ===================================================================== */
 function renderRecap() {
   const groups = recapGroups();
@@ -759,8 +1225,11 @@ function renderRecap() {
       <button class="btn primary block" data-go="order">Commencer la commande</button></div>`;
     return;
   }
+  const anyDone = groups.some(g => g.items.some(it => isDone(it.id)));
   box.innerHTML = `
-    <div class="card" id="print-area">${recapHtml(groups, new Date(), S.note, S.shop)}</div>
+    <div class="card" id="print-area">${recapCard(groups, new Date(), S.note, S.shop, true)}</div>
+    <p class="muted small tip">🛒 Pendant les courses, touche un produit pour le cocher.${groups.some(g => g.sup) ? ` Touche ${ic('share')} pour envoyer la liste d’un seul fournisseur.` : ''}</p>
+    <button class="link-btn" data-act="uncheck" id="uncheck"${anyDone ? '' : ' hidden'}>Tout décocher</button>
     <label class="field"><span>Note pour la commande (optionnel)</span><textarea id="note" rows="2" placeholder="Ex : livraison avant jeudi">${esc(S.note)}</textarea></label>
     <div class="actions-grid">
       <button class="btn primary" data-act="share">${ic('share')}Partager</button>
@@ -772,6 +1241,16 @@ function renderRecap() {
     <button class="btn block success" data-act="archive">${ic('check')}Terminer et archiver la commande</button>
     <button class="btn block ghost danger" data-act="clear">${ic('trash')}Vider la commande sans archiver</button>`;
 }
+function updateProgress() {
+  $$('#recap .rsec').forEach(sec => {
+    const el = sec.querySelector('[data-prog]');
+    if (el) el.textContent = `${sec.querySelectorAll('.rl.ck.done').length} / ${sec.querySelectorAll('.rl.ck').length} pris`;
+  });
+  const n = $$('#recap .rl.ck').length, d = $$('#recap .rl.ck.done').length;
+  const pa = $('#prog-all');
+  if (pa) { pa.hidden = !d; pa.textContent = `🛒 ${d} / ${n} pris`; }
+  const u = $('#uncheck'); if (u) u.hidden = !d;
+}
 $('#recap').addEventListener('input', e => {
   if (e.target.id !== 'note') return;
   S.note = e.target.value; save();
@@ -779,6 +1258,15 @@ $('#recap').addEventListener('input', e => {
   n.hidden = !S.note.trim(); n.querySelector('span').textContent = S.note;
 });
 $('#recap').addEventListener('click', async e => {
+  const line = e.target.closest('.rl.ck');
+  if (line) {
+    const o = S.order[line.dataset.id];
+    if (!o) return;
+    o.done = !o.done; save(); buzz();
+    line.classList.toggle('done', o.done);
+    updateProgress();
+    return;
+  }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const groups = recapGroups();
@@ -789,9 +1277,13 @@ $('#recap').addEventListener('click', async e => {
     case 'copy': copyText(text()); break;
     case 'print': window.print(); break;
     case 'edit': ui.only = true; go('order'); break;
+    case 'supshare': shareSupplier(groups, b.closest('.rsec').dataset.sid); break;
+    case 'uncheck':
+      Object.values(S.order).forEach(o => { o.done = false; }); save(); renderRecap(); break;
     case 'archive':
       if (!await confirmBox('Archiver cette commande dans l’historique et remettre les quantités à zéro ?', 'Archiver')) return;
-      S.history.unshift({ id: uid(), date: new Date().toISOString(), note: S.note, shop: S.shop, groups });
+      S.history.unshift({ id: uid(), date: new Date().toISOString(), note: S.note, shop: S.shop,
+        groups: groups.map(g => ({ sup: g.sup, cat: g.cat, items: g.items.map(({ name, qty, unit, packSize }) => ({ name, qty, unit, packSize })) })) });
       S.history = S.history.slice(0, 200);
       S.order = {}; S.note = ''; ui.only = false; save();
       toast('Commande archivée ✔'); go('history');
@@ -802,107 +1294,146 @@ $('#recap').addEventListener('click', async e => {
       break;
   }
 });
+function shareSupplier(groups, sid) {
+  const mine = groups.filter(g => g.sid === sid);
+  if (!mine.length) return;
+  const s = supById(sid), name = mine[0].sup;
+  const t = recapText(mine, new Date(), S.note, S.shop, name);
+  const num = s && waNum(s.phone);
+  openMenu(`Liste ${name}`, [
+    ...(num ? [{ icon: 'chat', label: `WhatsApp à ${name}`, act: () => openWhatsApp(t, num) }] : []),
+    { icon: 'share', label: 'Partager…', act: () => shareText(t) },
+    ...(num ? [] : [{ icon: 'chat', label: 'WhatsApp', act: () => openWhatsApp(t) }]),
+    { icon: 'copy', label: 'Copier', act: () => copyText(t) }
+  ], plural(mine.reduce((n, g) => n + g.items.length, 0), 'produit') + (num ? ' · ' + s.phone : ''));
+}
 
 /* =====================================================================
-   Vue PRODUITS (gérer la liste)
+   Vue PRODUITS : gestion comme Google Keep
+   (glisser-déposer, sélection multiple, en haut / en bas, filtres)
    ===================================================================== */
+const pui = { q: '', sup: '' };
+const sel = { on: false, ids: new Set() };
+function prodVisible(p) {
+  if (!inSup(p, pui.sup)) return false;
+  const q = pui.q.trim();
+  return !q || norm(p.name).includes(norm(q)) || p.codes.some(c => c.includes(q));
+}
+function prowHtml(p) {
+  const tags = (p.unit === 'pack' || p.packSize ? `<span class="tag">${esc(packLabel(p))}</span>` : '') +
+    (pui.sup ? '' : supTag(p)) +
+    (p.codes.length ? `<span class="tag code" title="Code-barres enregistré">${ic('barcode')}</span>` : '');
+  return `<div class="prow${sel.ids.has(p.id) ? ' selected' : ''}" data-id="${esc(p.id)}" data-sort-item data-key="${esc(p.id)}">
+    <button class="grip" data-grip aria-label="Glisser pour déplacer ${esc(p.name)}">${ic('grip')}</button>
+    <span class="cbox" aria-hidden="true">${ic('check')}</span>
+    <div class="pmain"><span class="pn">${esc(p.name)}</span>${tags ? `<span class="ptags">${tags}</span>` : ''}</div>
+    <button class="icon-btn" data-act="pmenu" aria-label="Options ${esc(p.name)}">${ic('more')}</button>
+  </div>`;
+}
+function settingsHtml() {
+  const before = !!localStorage.getItem(KEY_BEFORE);
+  return `<details class="card settings">
+    <summary>Paramètres et sauvegarde</summary>
+    <label class="field"><span>Nom du magasin (affiché en haut du récap)</span><input id="shop" value="${esc(S.shop)}" placeholder="Ex : Mon magasin" autocomplete="off"></label>
+    <button class="btn block" data-act="backup">${ic('download')}Sauvegarde complète (.json)</button>
+    <button class="btn block" data-act="restore">${ic('redo')}Restaurer une sauvegarde</button>
+    ${before ? `<button class="btn block" data-act="before">${ic('redo')}Revenir aux données d’avant la mise à jour</button>` : ''}
+    <button class="btn block ghost danger" data-act="wipe">${ic('trash')}Tout effacer</button>
+    <p class="muted small">Les données sont enregistrées sur ce téléphone uniquement. Fais une sauvegarde de temps en temps.</p>
+  </details>`;
+}
 function renderProducts() {
-  const cats = allCats();
-  $('#products').innerHTML = `
+  if (pui.sup && pui.sup !== '__none' && !supById(pui.sup)) pui.sup = '';
+  const box = $('#products');
+  if (!S.products.length && !allCats().length) {
+    box.innerHTML = emptyHtml() + settingsHtml();
+    return;
+  }
+  box.innerHTML = `
     <div class="toolbar">
       <button class="btn primary" data-act="add">${ic('plus')}Produit</button>
-      <button class="btn" data-act="addcat">${ic('folder')}Catégorie</button>
-      <button class="btn" data-act="import">${ic('upload')}Importer</button>
-      <button class="btn" data-act="export" ${S.products.length ? '' : 'disabled'}>${ic('download')}Exporter</button>
+      <button class="btn" data-act="scan">${ic('barcode')}Scanner</button>
+      <button class="btn" data-act="select">${ic('select')}Sélectionner</button>
+      <button class="btn" data-act="more">${ic('more')}Plus…</button>
     </div>
-    <p class="muted small" style="margin:8px 2px">${plural(S.products.length, 'produit')} · ${plural(cats.length, 'catégorie')}</p>
-    ${cats.length ? '' : `<div class="card empty"><p class="muted">Aucun produit. Importe ta liste bloc-notes ou ajoute tes produits.</p>
-      <button class="link-btn" style="text-align:center" data-act="demo">Essayer avec une liste d’exemple</button></div>`}
-    ${cats.map((c, i) => {
-      const items = S.products.filter(p => p.category === c);
-      return `<section class="card pcat" data-cat="${esc(c)}">
-        <div class="pcat-head"><b>${esc(c)}</b><span class="muted count">${items.length}</span><span class="spacer"></span>
-          <button class="icon-btn" data-act="cup" aria-label="Monter la catégorie" ${i === 0 ? 'disabled' : ''}>${ic('up')}</button>
-          <button class="icon-btn" data-act="cdown" aria-label="Descendre la catégorie" ${i === cats.length - 1 ? 'disabled' : ''}>${ic('down')}</button>
-          <button class="icon-btn" data-act="cedit" aria-label="Renommer la catégorie">${ic('edit')}</button>
-          <button class="icon-btn del" data-act="cdel" aria-label="Supprimer la catégorie">${ic('trash')}</button>
-        </div>
-        ${items.map(p => `<div class="prow" data-id="${p.id}"><span>${esc(p.name)}${p.packSize || p.unit === 'pack' ? `<span class="tag">${esc(packLabel(p))}</span>` : ''}</span>
-          <button class="icon-btn" data-act="pedit" aria-label="Modifier ${esc(p.name)}">${ic('edit')}</button>
-          <button class="icon-btn del" data-act="pdel" aria-label="Supprimer ${esc(p.name)}">${ic('trash')}</button></div>`).join('')}
-        <button class="link-btn" data-act="addin">+ Ajouter un produit ici</button>
-      </section>`;
-    }).join('')}
-    <details class="card settings">
-      <summary>Paramètres et sauvegarde</summary>
-      <label class="field"><span>Nom du magasin (affiché en haut du récap)</span><input id="shop" value="${esc(S.shop)}" placeholder="Ex : Mon magasin" autocomplete="off"></label>
-      <button class="btn block" data-act="backup">${ic('download')}Sauvegarde complète (.json)</button>
-      <button class="btn block" data-act="restore">${ic('redo')}Restaurer une sauvegarde</button>
-      <button class="btn block ghost danger" data-act="wipe">${ic('trash')}Tout effacer</button>
-      <p class="muted small">Les données sont enregistrées sur ce téléphone uniquement. Fais une sauvegarde de temps en temps.</p>
-    </details>`;
+    <div class="pfilter">
+      <div class="search light">${ic('search')}<input id="pq" type="search" placeholder="Rechercher (nom ou code)…" value="${esc(pui.q)}" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un produit">
+        <button class="clear" data-act="pqclear"${pui.q ? '' : ' hidden'} aria-label="Effacer la recherche">${ic('x')}</button></div>
+      ${S.suppliers.length ? supFilterHtml('psup', pui.sup, 'pill-select' + (pui.sup ? ' on' : '')) : ''}
+    </div>
+    <p class="muted small stats" id="pstats"></p>
+    <div id="plists"></div>
+    ${settingsHtml()}`;
+  renderPLists();
 }
-$('#products').addEventListener('input', e => { if (e.target.id === 'shop') { S.shop = e.target.value.trim(); save(); } });
+function renderPLists() {
+  const cats = allCats(), filtering = !!(pui.q.trim() || pui.sup);
+  let shown = 0, html = '';
+  for (const c of cats) {
+    const all = catProducts(c), items = all.filter(prodVisible);
+    if (filtering && !items.length) continue;
+    shown += items.length;
+    const mode = sortMode(c);
+    html += `<section class="card pcat" data-cat="${esc(c)}">
+      <div class="pcat-head">
+        <b>${esc(c)}</b><span class="muted count">${filtering ? items.length + '/' : ''}${all.length}</span><span class="spacer"></span>
+        <button class="sort-chip${mode === 'manual' ? ' manual' : ''}" data-act="csort" aria-label="Ordre des produits : ${SORTS[mode]}">${ic('sort')}<span>${SORTS[mode]}</span></button>
+        <button class="sort-chip sel-only" data-act="csel">${ic('select')}Tout</button>
+        <button class="icon-btn no-sel" data-act="cmenu" aria-label="Options de la catégorie ${esc(c)}">${ic('more')}</button>
+      </div>
+      <div class="plist" data-sort-list="prod" data-cat="${esc(c)}">${rowsWithHeads(c, items, prowHtml)}</div>
+      ${items.length ? '' : '<p class="muted small" style="padding:10px 14px;margin:0">Aucun produit</p>'}
+      <button class="link-btn addin" data-act="addin">+ Ajouter un produit ici</button>
+    </section>`;
+  }
+  $('#plists').innerHTML = html || `<p class="empty-msg">Aucun produit trouvé.</p>`;
+  $('#pstats').innerHTML = `${filtering ? `${shown} sur ` : ''}${plural(S.products.length, 'produit')} · ${plural(cats.length, 'catégorie')}${S.suppliers.length ? ' · ' + plural(S.suppliers.length, 'fournisseur') : ''}
+    <br><span class="hint">Touche un produit pour le modifier · appui long pour en sélectionner plusieurs · ${ic('grip')} pour le glisser</span>`;
+}
+$('#products').addEventListener('input', e => {
+  if (e.target.id === 'shop') { S.shop = e.target.value.trim(); save(); }
+  else if (e.target.id === 'pq') { pui.q = e.target.value; $('#products [data-act=pqclear]').hidden = !pui.q; renderPLists(); }
+});
+$('#products').addEventListener('change', e => { if (e.target.id === 'psup') { pui.sup = e.target.value; renderProducts(); } });
 $('#products').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]');
-  if (!b) return;
+  const row = e.target.closest('.prow');
+  if (!b) {
+    if (row && !e.target.closest('.grip')) {
+      const p = byId(row.dataset.id);
+      if (!p) return;
+      if (sel.on) toggleSel(p.id, row); else openProductModal(p);
+    }
+    return;
+  }
   const act = b.dataset.act;
   const sec = b.closest('.pcat'), cat = sec && sec.dataset.cat;
-  const row = b.closest('.prow'), prod = row && S.products.find(p => p.id === row.dataset.id);
+  const prod = row && byId(row.dataset.id);
   switch (act) {
     case 'add': openProductModal(); break;
-    case 'addin': openProductModal(null, cat); break;
+    case 'addin': openProductModal(null, { cat }); break;
+    case 'scan': case 'scanadd': scanFlow('products'); break;
+    case 'select': enterSelect(); break;
+    case 'more': openMoreMenu(); break;
+    case 'pqclear': pui.q = ''; renderProducts(); $('#pq').focus(); break;
+    case 'pmenu': openProductMenu(prod); break;
+    case 'csort': openSortSheet(cat); break;
+    case 'csel': selectCat(cat); break;
+    case 'cmenu': openCatMenu(cat); break;
     case 'import': openImport(); break;
-    case 'export': exportTxt(); break;
     case 'demo': loadDemo(); break;
-    case 'pedit': openProductModal(prod); break;
-    case 'pdel':
-      if (!await confirmBox(`Supprimer « ${prod.name} » ?`, 'Supprimer', true)) return;
-      S.products = S.products.filter(p => p !== prod); delete S.order[prod.id]; save(); rerender(); toast('Produit supprimé');
-      break;
-    case 'addcat': {
-      const name = await askText('Nouvelle catégorie', 'Nom de la catégorie', '', 'Ex : Boissons');
-      if (!name) return;
-      const ex = findCat(name);
-      if (allCats().includes(ex)) { toast('Cette catégorie existe déjà'); return; }
-      ensureCategory(name); save(); rerender(); toast('Catégorie ajoutée');
-      break;
-    }
-    case 'cup': case 'cdown': {
-      const arr = allCats(), i = arr.indexOf(cat), j = act === 'cup' ? i - 1 : i + 1;
-      if (j < 0 || j >= arr.length) return;
-      [arr[i], arr[j]] = [arr[j], arr[i]]; S.categories = arr; save(); rerender();
-      break;
-    }
-    case 'cedit': {
-      const name = await askText('Renommer la catégorie', 'Nouveau nom', cat);
-      if (!name || name === cat) return;
-      const target = allCats().find(x => x !== cat && norm(x) === norm(name));
-      const finalName = target || name;
-      S.products.forEach(p => { if (p.category === cat) p.category = finalName; });
-      S.categories = allCats().filter(x => x !== cat || !target).map(x => x === cat ? finalName : x);
-      S.categories = S.categories.filter((x, k) => S.categories.indexOf(x) === k);
-      if (S.collapsed[cat]) { delete S.collapsed[cat]; }
-      save(); rerender(); toast(target ? 'Catégories fusionnées' : 'Catégorie renommée');
-      break;
-    }
-    case 'cdel': {
-      const items = S.products.filter(p => p.category === cat);
-      const msg = items.length ? `Supprimer la catégorie « ${cat} » et ses ${items.length} produit(s) ?` : `Supprimer la catégorie « ${cat} » ?`;
-      if (!await confirmBox(msg, 'Supprimer', true)) return;
-      items.forEach(p => delete S.order[p.id]);
-      S.products = S.products.filter(p => p.category !== cat);
-      S.categories = S.categories.filter(x => x !== cat);
-      delete S.collapsed[cat];
-      save(); rerender(); toast('Catégorie supprimée');
-      break;
-    }
     case 'backup':
       download(`sauvegarde-ma-commande-${today()}.json`, JSON.stringify(S, null, 2), 'application/json');
       break;
     case 'restore': $('#restore-file').click(); break;
+    case 'before': {
+      if (!await confirmBox('Remettre les données telles qu’elles étaient avant cette mise à jour ? Les changements faits depuis seront perdus.', 'Revenir', true)) return;
+      try { S = migrate(JSON.parse(localStorage.getItem(KEY_BEFORE))); save(); rerender(); toast('Données d’avant restaurées ✔'); }
+      catch (err) { toast('Copie illisible'); }
+      break;
+    }
     case 'wipe':
-      if (!await confirmBox('Effacer TOUS les produits, la commande en cours et l’historique ?', 'Tout effacer', true)) return;
+      if (!await confirmBox('Effacer TOUS les produits, fournisseurs, la commande en cours et l’historique ?', 'Tout effacer', true)) return;
       S = blank(); save(); rerender(); toast('Tout a été effacé');
       break;
   }
@@ -918,54 +1449,732 @@ $('#restore-file').addEventListener('change', async e => {
   } catch (err) { toast('Fichier de sauvegarde invalide'); }
 });
 
-let lastCat = '';
-function openProductModal(p = null, presetCat = '') {
-  const cats = allCats();
-  const cur = p ? p.category : (presetCat || (cats.includes(lastCat) ? lastCat : cats[0]) || '');
+/* ---- Sélection multiple ---- */
+function updateSelUI() {
+  const on = sel.on && current === 'products', n = sel.ids.size;
+  document.body.classList.toggle('selecting', on);
+  $('#selbar').hidden = !on;
+  $('#sel-close').hidden = $('#sel-all').hidden = !on;
+  $('#title').textContent = on ? (n ? `${n} sélectionné${n > 1 ? 's' : ''}` : 'Sélectionne des produits') : VIEWS[current];
+  $$('#selbar button').forEach(b => { b.disabled = !n; });
+  if (on) $('#orderbar').hidden = true;
+}
+function enterSelect(id) {
+  if (current !== 'products') return;
+  sel.on = true;
+  if (id) { sel.ids.add(id); const r = $$('#products .prow').find(x => x.dataset.id === id); if (r) r.classList.add('selected'); }
+  buzz(); updateSelUI();
+}
+function exitSelect() {
+  sel.on = false; sel.ids.clear();
+  $$('#products .prow.selected').forEach(r => r.classList.remove('selected'));
+  updateSelUI();
+}
+function toggleSel(id, row) {
+  if (sel.ids.has(id)) sel.ids.delete(id); else sel.ids.add(id);
+  if (row) row.classList.toggle('selected', sel.ids.has(id));
+  updateSelUI();
+}
+function setSel(ids, on) {
+  ids.forEach(id => { if (on) sel.ids.add(id); else sel.ids.delete(id); });
+  $$('#products .prow').forEach(r => r.classList.toggle('selected', sel.ids.has(r.dataset.id)));
+  updateSelUI();
+}
+function selectCat(cat) {
+  const ids = catProducts(cat).filter(prodVisible).map(p => p.id);
+  setSel(ids, !ids.every(id => sel.ids.has(id)));
+}
+$('#sel-close').addEventListener('click', exitSelect);
+$('#sel-all').addEventListener('click', () => {
+  const ids = S.products.filter(prodVisible).map(p => p.id);
+  setSel(ids, !ids.every(id => sel.ids.has(id)));
+});
+$('#selbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-sel]');
+  if (!b || !sel.ids.size) return;
+  const ids = [...sel.ids];
+  ({ top: () => edgeMove(ids, true), bottom: () => edgeMove(ids, false), cat: () => bulkCategory(ids),
+     sup: () => bulkSupplier(ids), del: () => bulkDelete(ids) })[b.dataset.sel]();
+});
+
+/* ---- Actions sur un ou plusieurs produits ---- */
+function openProductMenu(p) {
+  if (!p) return;
+  const s = supById(p.supplier);
+  openMenu(p.name, [
+    ...(current === 'order' ? [{ icon: 'order', label: 'Quantité à commander…', act: () => openQtySheet(p, false) }] : []),
+    { icon: 'edit', label: 'Modifier', act: () => openProductModal(p) },
+    { icon: 'totop', label: 'Mettre en haut de la catégorie', act: () => edgeMove([p.id], true) },
+    { icon: 'tobottom', label: 'Mettre en bas de la catégorie', act: () => edgeMove([p.id], false) },
+    { icon: 'folder', label: 'Changer de catégorie…', act: () => bulkCategory([p.id]) },
+    { icon: 'store', label: 'Changer de fournisseur…', act: () => bulkSupplier([p.id]) },
+    ...(current === 'products' ? [{ icon: 'select', label: 'Sélectionner plusieurs produits', act: () => enterSelect(p.id) }] : []),
+    { icon: 'trash', label: 'Supprimer', danger: true, act: () => bulkDelete([p.id]) }
+  ], `${p.category}${s ? ' · ' + s.name : ''}`);
+}
+function edgeMove(ids, top) {
+  const set = new Set(ids);
+  const cats = [...new Set(S.products.filter(p => set.has(p.id)).map(p => p.category))];
+  const switched = cats.filter(c => sortMode(c) !== 'manual');
+  cats.forEach(cat => {
+    const cur = catProducts(cat), a = cur.filter(p => set.has(p.id)), r = cur.filter(p => !set.has(p.id));
+    setCatOrder(cat, top ? [...a, ...r] : [...r, ...a]);
+  });
+  save(); exitSelect(); rerender();
+  toast((top ? 'Mis en haut' : 'Mis en bas') + (switched.length ? ' · ordre manuel activé' : '') + ' ✔');
+  if (ids.length === 1) flashRow(ids[0]);
+}
+async function bulkCategory(ids) {
+  const set = new Set(ids), list = S.products.filter(p => set.has(p.id));
+  if (!list.length) return;
+  const cur = list.every(p => p.category === list[0].category) ? list[0].category : null;
+  const r = await pickOne(list.length === 1 ? 'Changer de catégorie' : `Catégorie de ${list.length} produits`,
+    allCats().map(c => ({ value: c, label: c })),
+    { current: cur, newLabel: 'Nouvelle catégorie…', newAsk: { title: 'Nouvelle catégorie', label: 'Nom de la catégorie', ph: 'Ex : Bières' } });
+  if (!r) return;
+  const cat = r.isNew ? findCat(r.name) : r.value;
+  ensureCategory(cat);
+  let skipped = 0;
+  const moved = list.filter(p => {
+    if (p.category === cat) return false;
+    if (S.products.some(x => x !== p && x.category === cat && norm(x.name) === norm(p.name))) { skipped++; return false; }
+    return true;
+  });
+  S.products = S.products.filter(p => !moved.includes(p));   // placés à la fin de la nouvelle catégorie
+  moved.forEach(p => { p.category = cat; });
+  S.products.push(...moved);
+  save(); exitSelect(); rerender();
+  toast(`${plural(moved.length, 'produit')} → ${cat}${skipped ? ` (${skipped} déjà présent${skipped > 1 ? 's' : ''})` : ''}`);
+}
+async function bulkSupplier(ids) {
+  const set = new Set(ids), list = S.products.filter(p => set.has(p.id));
+  if (!list.length) return;
+  const cur = list.every(p => p.supplier === list[0].supplier) ? list[0].supplier : null;
+  const r = await pickOne(list.length === 1 ? 'Fournisseur du produit' : `Fournisseur de ${list.length} produits`, [
+    ...S.suppliers.map(s => ({ value: s.id, label: s.name, dot: supColor(s) })),
+    { value: '', label: 'Aucun fournisseur', icon: 'x' }
+  ], { current: cur, newLabel: 'Nouveau fournisseur…', newAsk: { title: 'Nouveau fournisseur', label: 'Nom du fournisseur', ph: 'Ex : Métro, grossiste…' } });
+  if (!r) return;
+  const sid = r.isNew ? (findSup(r.name) || addSupplier(r.name)).id : r.value;
+  list.forEach(p => { p.supplier = sid; });
+  save(); exitSelect(); rerender();
+  const s = supById(sid);
+  toast(s ? `${plural(list.length, 'produit')} → ${s.name} ✔` : 'Fournisseur retiré');
+}
+async function bulkDelete(ids) {
+  const set = new Set(ids), list = S.products.filter(p => set.has(p.id));
+  if (!list.length) return;
+  const msg = list.length === 1 ? `Supprimer « ${list[0].name} » ?` : `Supprimer ces ${list.length} produits ?`;
+  if (!await confirmBox(msg, 'Supprimer', true)) return;
+  S.products = S.products.filter(p => !set.has(p.id));
+  ids.forEach(id => delete S.order[id]);
+  save(); exitSelect(); rerender();
+  toast(list.length === 1 ? 'Produit supprimé' : `${list.length} produits supprimés`);
+}
+
+/* ---- Catégories ---- */
+function openMoreMenu() {
+  openMenu('Plus', [
+    { icon: 'folder', label: 'Nouvelle catégorie', act: addCategory },
+    { icon: 'grip', label: 'Ordre des catégories', act: openCatOrganizer },
+    { icon: 'sort', label: 'Tri automatique pour toutes les catégories…', act: () => openSortSheet(allCats()[0], true) },
+    { icon: 'upload', label: 'Importer une liste (.txt)', act: openImport },
+    { icon: 'download', label: 'Exporter la liste (.txt)', act: exportTxt, disabled: !S.products.length }
+  ]);
+}
+function openCatMenu(cat) {
+  const arr = allCats(), i = arr.indexOf(cat);
+  openMenu(cat, [
+    { icon: 'sort', label: 'Ordre des produits…', act: () => openSortSheet(cat) },
+    { icon: 'plus', label: 'Ajouter un produit ici', act: () => openProductModal(null, { cat }) },
+    { icon: 'select', label: 'Sélectionner ses produits', act: () => { enterSelect(); selectCat(cat); } },
+    { icon: 'up', label: 'Monter la catégorie', disabled: i <= 0, act: () => moveCat(cat, -1) },
+    { icon: 'down', label: 'Descendre la catégorie', disabled: i >= arr.length - 1, act: () => moveCat(cat, 1) },
+    { icon: 'grip', label: 'Ordre de toutes les catégories', act: openCatOrganizer },
+    { icon: 'edit', label: 'Renommer', act: () => renameCat(cat) },
+    { icon: 'trash', label: 'Supprimer la catégorie', danger: true, act: () => deleteCat(cat) }
+  ], plural(S.products.filter(p => p.category === cat).length, 'produit'));
+}
+async function addCategory() {
+  const name = await askText('Nouvelle catégorie', 'Nom de la catégorie', '', 'Ex : Bières');
+  if (!name) return;
+  if (allCats().includes(findCat(name))) { toast('Cette catégorie existe déjà'); return; }
+  ensureCategory(name); save(); rerender(); toast('Catégorie ajoutée');
+}
+function moveCat(cat, d) {
+  const arr = allCats(), i = arr.indexOf(cat), j = i + d;
+  if (i < 0 || j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]]; S.categories = arr; save(); rerender();
+}
+async function renameCat(cat) {
+  const name = await askText('Renommer la catégorie', 'Nouveau nom', cat);
+  if (!name || name === cat) return;
+  const target = allCats().find(x => x !== cat && norm(x) === norm(name));
+  const finalName = target || name;
+  S.products.forEach(p => { if (p.category === cat) p.category = finalName; });
+  S.categories = allCats().filter(x => x !== cat || !target).map(x => x === cat ? finalName : x);
+  S.categories = S.categories.filter((x, k) => S.categories.indexOf(x) === k);
+  if (!target && S.catSort[cat]) S.catSort[finalName] = S.catSort[cat];
+  delete S.catSort[cat]; delete S.collapsed[cat];
+  save(); rerender(); toast(target ? 'Catégories fusionnées' : 'Catégorie renommée');
+}
+async function deleteCat(cat) {
+  const items = S.products.filter(p => p.category === cat);
+  const msg = items.length ? `Supprimer la catégorie « ${cat} » et ses ${items.length} produit(s) ?` : `Supprimer la catégorie « ${cat} » ?`;
+  if (!await confirmBox(msg, 'Supprimer', true)) return;
+  items.forEach(p => delete S.order[p.id]);
+  S.products = S.products.filter(p => p.category !== cat);
+  S.categories = S.categories.filter(x => x !== cat);
+  delete S.collapsed[cat]; delete S.catSort[cat];
+  save(); rerender(); toast('Catégorie supprimée');
+}
+function openCatOrganizer() {
   openModal({
-    title: p ? 'Modifier le produit' : 'Nouveau produit',
+    title: 'Ordre des catégories',
+    body: `<p class="muted small" style="margin-top:0">Glisse ${ic('grip')} pour mettre les catégories dans l’ordre de ton parcours en magasin.</p>
+      <div class="olist" data-sort-list="cats">${allCats().map(c => `<div class="orow" data-sort-item data-key="${esc(c)}">
+        <button class="grip" data-grip aria-label="Glisser ${esc(c)}">${ic('grip')}</button><span>${esc(c)}</span>
+        <span class="muted small">${S.products.filter(p => p.category === c).length}</span></div>`).join('')}</div>`,
+    actions: [{ label: 'Terminé', cls: 'primary', act: () => {} }]
+  });
+}
+function openSortSheet(cat, allMode = false) {
+  if (!cat) return;
+  const m = allMode ? 'format' : sortMode(cat);
+  const opt = (v, t, d) => `<label><input type="radio" name="m-sort" value="${v}"${m === v ? ' checked' : ''}><span><b>${t}</b><br><span class="muted small">${d}</span></span></label>`;
+  openModal({
+    title: allMode ? 'Ordre dans toutes les catégories' : `Ordre dans « ${cat} »`,
+    body: `<div class="seg">
+        ${opt('format', 'Automatique : par format', 'Les 25 cl ensemble, puis 33 cl, 50 cl, 1 L… et par nom dans chaque format. Les nouveaux produits se rangent tout seuls.')}
+        ${opt('name', 'Automatique : par nom (A → Z)', 'Ordre alphabétique.')}
+        ${opt('manual', 'Manuel', `Tu ranges toi-même : glisse ${ic('grip')} ou utilise « Mettre en haut / en bas ».`)}
+      </div>
+      ${allMode ? '' : `<label class="check"><input type="checkbox" id="m-sort-all"> Appliquer à toutes les catégories</label>`}`,
+    actions: [{ label: 'Appliquer', cls: 'primary', act: () => {
+      const v = ($('input[name=m-sort]:checked') || {}).value || 'format';
+      const cats = allMode || ($('#m-sort-all') && $('#m-sort-all').checked) ? allCats() : [cat];
+      cats.forEach(c => {
+        if (v === 'manual') { if (sortMode(c) !== 'manual') setCatOrder(c, catProducts(c)); }   // garde l'ordre affiché
+        else S.catSort[c] = v;
+      });
+      save(); rerender(); toast('Ordre mis à jour ✔');
+    } }]
+  });
+}
+
+/* =====================================================================
+   Vue FOURNISSEURS
+   ===================================================================== */
+function supCardHtml(s) {
+  const mine = S.products.filter(p => p.supplier === s.id);
+  const o = mine.filter(p => qOf(p.id) > 0).length;
+  return `<div class="card supcard" data-sort-item data-key="${esc(s.id)}" data-sid="${esc(s.id)}">
+    <button class="grip" data-grip aria-label="Glisser ${esc(s.name)}">${ic('grip')}</button>
+    <span class="dot big" style="--c:${supColor(s)}"></span>
+    <div class="sinfo"><b>${esc(s.name)}</b>
+      <span class="muted small">${plural(mine.length, 'produit')}${o ? ` · ${o} commandé${o > 1 ? 's' : ''}` : ''}${s.phone ? ' · ' + esc(s.phone) : ''}</span>
+      ${s.note ? `<span class="muted small">${esc(s.note)}</span>` : ''}</div>
+    <button class="icon-btn" data-act="smenu" aria-label="Options ${esc(s.name)}">${ic('more')}</button>
+  </div>`;
+}
+function renderSuppliers() {
+  const none = S.products.filter(p => !p.supplier).length;
+  $('#suppliers').innerHTML = `
+    <button class="btn primary block" style="margin-top:0" data-act="sadd">${ic('plus')}Ajouter un fournisseur</button>
+    ${S.suppliers.length ? `<p class="muted small hint" style="margin:10px 4px">Touche un fournisseur pour voir ses produits. Glisse ${ic('grip')} pour changer l’ordre : c’est l’ordre du récap.</p>`
+      : `<div class="card intro" style="margin-top:12px"><h2>Tes fournisseurs</h2>
+        <p class="muted small" style="margin:0">Ajoute les magasins où tu achètes (grossiste, Métro…). Ensuite :</p>
+        <ol><li>Dans <b>Produits</b>, indique pour chaque produit chez qui tu l’achètes (sélectionne-en plusieurs d’un coup).</li>
+          <li>Dans <b>Commande</b>, filtre par fournisseur.</li>
+          <li>Le <b>Récap</b> est séparé par fournisseur, dans l’ordre de tes rayons. Tu coches pendant les courses, ou tu envoies la liste au fournisseur par WhatsApp.</li></ol></div>`}
+    <div data-sort-list="sup" style="margin-top:10px">${S.suppliers.map(supCardHtml).join('')}</div>
+    ${none && S.suppliers.length ? `<div class="card supcard none"><div class="sinfo"><b>${NOSUP}</b>
+      <span class="muted small">${plural(none, 'produit')} à attribuer</span></div>
+      <button class="btn" data-act="snone">Attribuer</button></div>` : ''}`;
+}
+$('#suppliers').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  const card = e.target.closest('.supcard[data-sid]');
+  const s = card && supById(card.dataset.sid);
+  if (!b) { if (s && !e.target.closest('.grip')) showSupProducts(s.id); return; }
+  switch (b.dataset.act) {
+    case 'sadd': openSupplierModal(); break;
+    case 'smenu': openSupplierMenu(s); break;
+    case 'snone':
+      pui.sup = '__none'; pui.q = ''; go('products'); enterSelect();
+      toast('Sélectionne les produits, puis touche « Fournisseur » en bas', 4000);
+      break;
+  }
+});
+function showSupProducts(sid) { pui.sup = sid; pui.q = ''; go('products'); }
+function openSupplierMenu(s) {
+  if (!s) return;
+  const n = S.products.filter(p => p.supplier === s.id).length;
+  openMenu(s.name, [
+    { icon: 'box', label: `Voir ses produits (${n})`, act: () => showSupProducts(s.id) },
+    { icon: 'order', label: 'Commander chez ce fournisseur', act: () => { ui.sup = s.id; ui.only = false; go('order'); } },
+    { icon: 'edit', label: 'Modifier', act: () => openSupplierModal(s) },
+    ...(waNum(s.phone) ? [{ icon: 'chat', label: 'Ouvrir la conversation WhatsApp', act: () => openWhatsApp('', waNum(s.phone)) }] : []),
+    { icon: 'trash', label: 'Supprimer le fournisseur', danger: true, act: () => deleteSupplier(s) }
+  ], s.phone || '');
+}
+function openSupplierModal(s = null) {
+  const color = s ? s.color : nextColor();
+  openModal({
+    title: s ? 'Modifier le fournisseur' : 'Nouveau fournisseur',
     body: `
-      <label class="field"><span>Nom du produit</span><input type="text" id="m-name" value="${p ? esc(p.name) : ''}" placeholder="Ex : Coca-Cola 33cl" autocomplete="off"></label>
+      <label class="field"><span>Nom du fournisseur</span><input type="text" id="m-sname" value="${s ? esc(s.name) : ''}" placeholder="Ex : Métro, grossiste du marché…" autocomplete="off"${s ? ' data-nofocus' : ''}></label>
+      <label class="field"><span>Téléphone WhatsApp (optionnel)</span><input type="tel" id="m-sphone" value="${s ? esc(s.phone) : ''}" placeholder="Avec l’indicatif : +212 6 12 34 56 78" autocomplete="off"></label>
+      <label class="field"><span>Note (optionnel)</span><input type="text" id="m-snote" value="${s ? esc(s.note) : ''}" placeholder="Ex : adresse, jours d’ouverture…" autocomplete="off" data-nofocus></label>
+      <div class="field"><span>Couleur</span><div class="colors">${SUP_COLORS.map((c, i) => `<label class="color"><input type="radio" name="m-scolor" value="${i}"${color === i ? ' checked' : ''} aria-label="Couleur ${i + 1}"><span style="--c:${c}"></span></label>`).join('')}</div></div>`,
+    actions: [{ label: 'Enregistrer', cls: 'primary', act: () => submitSupplier(s) }]
+  });
+  $('#m-sname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('.sheet-actions .btn.primary').click(); } });
+}
+function submitSupplier(s) {
+  const name = clean1($('#m-sname').value), phone = clean1($('#m-sphone').value), note = clean1($('#m-snote').value);
+  const color = +(($('input[name=m-scolor]:checked') || {}).value || 0);
+  if (!name) { toast('Écris le nom du fournisseur'); $('#m-sname').focus(); return true; }
+  const dup = findSup(name);
+  if (dup && dup !== s) { toast('Ce fournisseur existe déjà'); return true; }
+  if (s) Object.assign(s, { name, phone, note, color }); else addSupplier(name, phone, note, color);
+  save(); rerender(); toast(s ? 'Fournisseur modifié ✔' : `« ${name} » ajouté ✔`);
+}
+async function deleteSupplier(s) {
+  const n = S.products.filter(p => p.supplier === s.id).length;
+  if (!await confirmBox(`Supprimer le fournisseur « ${s.name} » ?${n ? ` Ses ${n} produit(s) restent dans ta liste, sans fournisseur.` : ''}`, 'Supprimer', true)) return;
+  S.products.forEach(p => { if (p.supplier === s.id) p.supplier = ''; });
+  S.suppliers = S.suppliers.filter(x => x !== s);
+  if (ui.sup === s.id) ui.sup = '';
+  if (pui.sup === s.id) pui.sup = '';
+  save(); rerender(); toast('Fournisseur supprimé');
+}
+
+/* =====================================================================
+   Fiche produit (ajout / modification)
+   ===================================================================== */
+let lastCat = '', lastSup = '', form = null, formSeq = 0;
+const formAlive = seq => !!(form && form.seq === seq && $('#m-name'));
+function openProductModal(p = null, o = {}) {
+  const seq = ++formSeq;
+  const cats = allCats();
+  const cur = p ? p.category : (o.cat || (cats.includes(lastCat) ? lastCat : cats[0]) || '');
+  const filt = current === 'order' ? ui.sup : pui.sup;
+  const supCur = p ? p.supplier : (o.sup !== undefined ? o.sup : supById(filt) ? filt : supById(lastSup) ? lastSup : '');
+  const fromScan = !p && !!o.fromScan;
+  form = { seq, p, o, codes: p ? [...p.codes] : (o.codes || []).map(cleanCode).filter(Boolean), catTouched: false, nameTouched: !!o.name };
+  openModal({
+    title: p ? 'Modifier le produit' : fromScan ? 'Nouveau produit scanné' : 'Nouveau produit',
+    body: `
+      ${fromScan ? `<button type="button" class="assoc" id="m-assoc">${ic('barcode')}<span>Ce produit est déjà dans ma liste ?<br><b>Lui associer ce code-barres</b></span></button>` : ''}
+      <label class="field"><span>Nom du produit</span><input type="text" id="m-name" value="${esc(p ? p.name : (o.name || ''))}" placeholder="Ex : Flag 25cl" autocomplete="off"${p || fromScan ? ' data-nofocus' : ''}></label>
+      <p class="look" id="m-look" hidden></p>
       <label class="field"><span>Catégorie</span><select id="m-cat">
         ${cats.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('')}
         <option value="__new"${cats.length ? '' : ' selected'}>➕ Nouvelle catégorie…</option></select></label>
-      <label class="field" id="m-newcat-wrap"${cats.length ? ' hidden' : ''}><span>Nom de la nouvelle catégorie</span><input type="text" id="m-newcat" placeholder="Ex : Boissons" autocomplete="off" data-nofocus></label>
+      <label class="field" id="m-newcat-wrap"${cats.length ? ' hidden' : ''}><span>Nom de la nouvelle catégorie</span><input type="text" id="m-newcat" placeholder="Ex : Bières" autocomplete="off" data-nofocus></label>
+      <label class="field"><span>Fournisseur (où tu l’achètes)</span><select id="m-sup">
+        <option value="">— Aucun —</option>
+        ${S.suppliers.map(s => `<option value="${esc(s.id)}"${s.id === supCur ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
+        <option value="__new">➕ Nouveau fournisseur…</option></select></label>
+      <label class="field" id="m-newsup-wrap" hidden><span>Nom du nouveau fournisseur</span><input type="text" id="m-newsup" placeholder="Ex : Métro" autocomplete="off" data-nofocus></label>
       <div class="field"><span>Commander par défaut en</span>
         <div class="seg seg-row">
           <label><input type="radio" name="m-unit" value="u"${p && p.unit === 'pack' ? '' : ' checked'}> Unité</label>
           <label><input type="radio" name="m-unit" value="pack"${p && p.unit === 'pack' ? ' checked' : ''}> Pack</label>
         </div>
-        <p class="muted small" style="margin:6px 2px 0">Tu pourras toujours changer Unité ⇄ Pack au moment de commander.</p>
       </div>
-      <label class="field"><span>Nombre d’unités dans un pack (optionnel)</span><input type="text" inputmode="numeric" id="m-pack" value="${p && p.packSize ? p.packSize : ''}" placeholder="Ex : 24" autocomplete="off" data-nofocus></label>`,
-    actions: [
-      ...(p ? [] : [{ label: 'Enregistrer + suivant', act: () => submitProduct(null, true) }]),
-      { label: 'Enregistrer', cls: 'primary', act: () => submitProduct(p, false) }
-    ]
+      <label class="field"><span>Nombre d’unités dans un pack (optionnel)</span><input type="text" inputmode="numeric" id="m-pack" value="${p && p.packSize ? p.packSize : ''}" placeholder="Ex : 24" autocomplete="off" data-nofocus></label>
+      <div class="field"><span>Code-barres (pour retrouver le produit en le scannant)</span>
+        <div class="codes" id="m-codes"></div>
+        <div class="code-add">
+          <input type="text" inputmode="numeric" id="m-code" placeholder="Taper un code…" autocomplete="off" data-nofocus>
+          <button type="button" class="btn" id="m-scan">${ic('barcode')}Scanner</button>
+        </div>
+      </div>`,
+    actions: p ? [{ label: 'Enregistrer', cls: 'primary', act: () => submitProduct() }]
+      : fromScan && o.ctx === 'order' ? [{ label: 'Enregistrer', cls: 'primary', act: () => submitProduct() }]
+      : fromScan ? [{ label: 'Enregistrer + scanner', icon: 'barcode', act: () => submitProduct('scan') }, { label: 'Enregistrer', cls: 'primary', act: () => submitProduct() }]
+      : [{ label: 'Enregistrer + suivant', act: () => submitProduct('next') }, { label: 'Enregistrer', cls: 'primary', act: () => submitProduct() }]
   });
+  drawCodes();
   $('#m-cat').addEventListener('change', e => {
+    form.catTouched = true;
     const isNew = e.target.value === '__new';
     $('#m-newcat-wrap').hidden = !isNew;
     if (isNew) $('#m-newcat').focus();
   });
+  $('#m-sup').addEventListener('change', e => {
+    const isNew = e.target.value === '__new';
+    $('#m-newsup-wrap').hidden = !isNew;
+    if (isNew) $('#m-newsup').focus();
+  });
+  $('#m-name').addEventListener('input', () => { form.nameTouched = true; });
   $('#m-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('.sheet-actions .btn.primary').click(); } });
+  $('#m-code').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); addFormCode($('#m-code').value, seq); $('#m-code').value = '';
+  });
+  $('#m-code').addEventListener('change', () => { if ($('#m-code').value.trim()) { addFormCode($('#m-code').value, seq); $('#m-code').value = ''; } });
+  $('#m-codes').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]');
+    if (!b) return;
+    form.codes = form.codes.filter(c => c !== b.dataset.rm); drawCodes();
+  });
+  $('#m-scan').addEventListener('click', async () => {
+    const c = await scanBarcode('form');
+    if (c) addFormCode(c, seq);
+  });
+  const as = $('#m-assoc');
+  if (as) as.addEventListener('click', () => associateCode(form.codes[0], { ...o, name: $('#m-name').value }));
+  if (!p && form.codes.length && !o.name) runLookup(form.codes[0], seq);
 }
-function submitProduct(p, again) {
-  const name = $('#m-name').value.replace(/\s+/g, ' ').trim();
+function drawCodes() {
+  const box = $('#m-codes');
+  if (box) box.innerHTML = form.codes.map(c => `<span class="code-chip">${ic('barcode')} ${esc(c)}<button type="button" data-rm="${esc(c)}" aria-label="Retirer le code ${esc(c)}">${ic('x')}</button></span>`).join('');
+}
+function addFormCode(raw, seq) {
+  const code = cleanCode(raw);
+  if (!code || !formAlive(seq)) return;
+  const other = productByCode(code);
+  if (other && other !== form.p) { toast(`Ce code est déjà celui de « ${other.name} »`, 3500); return; }
+  if (!form.codes.includes(code)) form.codes.push(code);
+  drawCodes(); buzz();
+  if (!$('#m-name').value.trim()) runLookup(code, seq);
+}
+async function runLookup(code, seq) {
+  const el = $('#m-look');
+  if (!el || !/^\d{6,14}$/.test(code)) return;
+  el.hidden = false; el.className = 'look';
+  if (!navigator.onLine) { el.textContent = 'Pas d’internet : écris le nom du produit.'; return; }
+  el.textContent = '🔎 Recherche du nom sur internet…';
+  const r = await lookupBarcode(code);
+  if (!formAlive(seq)) return;
+  if (r) {
+    const n = $('#m-name');
+    if (!n.value.trim() || !form.nameTouched) n.value = r.name;
+    if (!form.catTouched && !form.p && !form.o.cat) {
+      const g = guessCat(r.cats);
+      if (g) { $('#m-cat').value = g; $('#m-newcat-wrap').hidden = true; }
+    }
+    el.className = 'look ok'; el.textContent = '✔ Nom trouvé sur internet : vérifie-le et corrige si besoin.';
+  } else {
+    el.textContent = 'Produit inconnu sur internet : écris son nom une fois, il sera reconnu au prochain scan.';
+    $('#m-name').focus();
+  }
+}
+function submitProduct(again = '') {
+  const { p, o } = form;
+  const name = clean1($('#m-name').value);
   let cat = $('#m-cat').value;
-  if (cat === '__new') cat = findCat($('#m-newcat').value.replace(/\s+/g, ' ').trim());
+  if (cat === '__new') cat = findCat(clean1($('#m-newcat').value));
+  let sid = $('#m-sup').value;
+  const newSup = clean1($('#m-newsup').value);
   if (!name) { toast('Écris le nom du produit'); $('#m-name').focus(); return true; }
   if (!cat) { toast('Choisis ou crée une catégorie'); $('#m-newcat').focus(); return true; }
+  if (sid === '__new' && !newSup) { toast('Écris le nom du fournisseur'); $('#m-newsup').focus(); return true; }
   if (S.products.some(x => x !== p && x.category === cat && norm(x.name) === norm(name))) { toast('Ce produit existe déjà dans cette catégorie'); return true; }
+  const pending = cleanCode($('#m-code').value);
+  if (pending) {
+    const other = productByCode(pending);
+    if (other && other !== p) { toast(`Ce code est déjà celui de « ${other.name} »`, 3500); return true; }
+    if (!form.codes.includes(pending)) form.codes.push(pending);
+  }
+  if (sid === '__new') sid = (findSup(newSup) || addSupplier(newSup)).id;
   const unit = ($('input[name=m-unit]:checked') || {}).value === 'pack' ? 'pack' : 'u';
   const packSize = parseInt($('#m-pack').value.replace(/\D/g, ''), 10) || 0;
   ensureCategory(cat);
-  if (p) Object.assign(p, { name, category: cat, unit, packSize });
-  else S.products.push({ id: uid(), name, category: cat, unit, packSize });
-  lastCat = cat; save(); rerender();
+  let np = p;
+  if (p) {
+    const moved = p.category !== cat;
+    Object.assign(p, { name, category: cat, supplier: sid, unit, packSize, codes: [...form.codes] });
+    if (moved) { S.products = S.products.filter(x => x !== p); S.products.push(p); }   // à la fin de sa nouvelle catégorie
+  } else {
+    np = { id: uid(), name, category: cat, supplier: sid, unit, packSize, codes: [...form.codes] };
+    S.products.push(np);
+  }
+  lastCat = cat; lastSup = sid;
+  save(); rerender();
   toast(p ? 'Produit modifié ✔' : `« ${name} » ajouté ✔`);
-  if (again) { openProductModal(null, cat); return true; }
+  if (again === 'next') { openProductModal(null, { cat, sup: sid }); return true; }
+  if (again === 'scan') { closeModal(false); setTimeout(() => scanFlow(o.ctx || 'products'), 80); return true; }
+  if (!p && o.ctx === 'order') { openQtySheet(np, false); return true; }
+  flashRow(np.id);
 }
+async function associateCode(code, o) {
+  closeModal(false);
+  const p = await pickProduct('Associer le code ' + code);
+  if (!p) { openProductModal(null, o); return; }        // annulé : on revient à la fiche
+  if (!p.codes.includes(code)) p.codes.push(code);
+  save(); rerender();
+  toast(`Code associé à « ${p.name} » ✔`);
+  if (o.ctx === 'order') openQtySheet(p, true); else flashRow(p.id);
+}
+
+/* =====================================================================
+   Scan des codes-barres
+   APK : scanner Google (ML Kit), rapide, sans permission caméra.
+   Web : caméra du navigateur (BarcodeDetector), sinon saisie du code.
+   ===================================================================== */
+const SCAN_FORMATS = ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128', 'CODE_39', 'CODE_93', 'ITF', 'QR_CODE'];
+const SCAN_CTX = 'ma-commande.scan-ctx';
+let scanBusy = false, scanClose = null;
+async function scanFlow(ctx) {
+  const code = await scanBarcode(ctx);
+  if (code) handleScanned(code, ctx);
+}
+function handleScanned(raw, ctx) {
+  const code = cleanCode(raw);
+  if (!code) return;
+  buzz();
+  const p = productByCode(code);
+  if (p) {
+    if (ctx === 'order') openQtySheet(p, true);
+    else { toast(`Déjà dans ta liste : ${p.name}`); openProductModal(p); }
+    return;
+  }
+  openProductModal(null, { codes: [code], fromScan: true, ctx });
+}
+async function scanBarcode(ctx = '') {
+  if (scanBusy) return null;
+  scanBusy = true;
+  try {
+    const bs = plugin('BarcodeScanner');
+    if (bs) return await nativeScan(bs, ctx);
+    if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const r = await webScan();
+      if (r !== 'manual') return r;
+    }
+    return await askText('Code-barres', 'Tape les chiffres écrits sous le code-barres', '', 'Ex : 6111234567890', 'numeric');
+  } finally { scanBusy = false; }
+}
+async function nativeScan(bs, ctx) {
+  try {
+    const r = await bs.isGoogleBarcodeScannerModuleAvailable();
+    if (!r || !r.available) await installScanModule(bs);
+  } catch (e) {
+    toast('Le scanner n’est pas encore prêt : vérifie internet et réessaie dans un instant.', 4000);
+    return null;
+  }
+  try {
+    localStorage.setItem(SCAN_CTX, ctx);
+    const res = await bs.scan({ formats: SCAN_FORMATS });
+    const b = res && res.barcodes && res.barcodes[0];
+    return b ? (b.rawValue || b.displayValue || null) : null;
+  } catch (e) {
+    if (!isCancel(e)) toast('Scan impossible : ' + ((e && e.message) || e), 4000);
+    return null;
+  } finally { localStorage.removeItem(SCAN_CTX); }
+}
+// Le scanner Google se télécharge une seule fois (normalement avec l'application).
+function installScanModule(bs) {
+  return new Promise((resolve, reject) => {
+    toast('Préparation du scanner (une seule fois)…', 15000);
+    let h = null, done = false, poll = null;
+    const end = (ok, err) => {
+      if (done) return;
+      done = true; clearTimeout(timer); clearInterval(poll);
+      try { if (h) h.remove(); } catch (e) { /* rien */ }
+      if (ok) { toast('Scanner prêt ✔'); resolve(); } else reject(err || new Error('install'));
+    };
+    const timer = setTimeout(() => end(false, new Error('timeout')), 90000);
+    Promise.resolve(bs.addListener('googleBarcodeScannerModuleInstallProgress', ev => {
+      if (ev && ev.state === 4) end(true);
+      else if (ev && (ev.state === 3 || ev.state === 5)) end(false);
+    })).then(x => { h = x; if (done) try { x.remove(); } catch (e) { /* rien */ } }).catch(() => {});
+    Promise.resolve(bs.installGoogleBarcodeScannerModule()).catch(e => end(false, e));
+    poll = setInterval(() => {
+      Promise.resolve(bs.isGoogleBarcodeScannerModuleAvailable()).then(r => { if (r && r.available) end(true); }).catch(() => {});
+    }, 2500);
+  });
+}
+function webScan() {
+  return new Promise(async resolve => {
+    const box = $('#scanner'), video = $('#scan-video');
+    let stream = null, stopped = false;
+    const finish = v => {
+      if (stopped) return;
+      stopped = true; scanClose = null;
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      video.srcObject = null; box.hidden = true;
+      resolve(v);
+    };
+    scanClose = () => finish(null);
+    $('#scan-x').onclick = () => finish(null);
+    $('#scan-type').onclick = () => finish('manual');
+    try {
+      const sup = await BarcodeDetector.getSupportedFormats();
+      const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'code_93', 'itf', 'qr_code'].filter(f => sup.includes(f));
+      const det = new BarcodeDetector(want.length ? { formats: want } : undefined);
+      box.hidden = false;
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      if (stopped) { stream.getTracks().forEach(t => t.stop()); return; }
+      video.srcObject = stream;
+      await video.play();
+      const loop = async () => {
+        if (stopped) return;
+        try {
+          const r = await det.detect(video);
+          const c = r.find(x => x.rawValue);
+          if (c) { finish(c.rawValue); return; }
+        } catch (e) { /* image pas encore prête */ }
+        setTimeout(loop, 180);
+      };
+      loop();
+    } catch (e) {
+      toast('Caméra indisponible : tape le code à la main');
+      finish('manual');
+    }
+  });
+}
+// Nom du produit à partir du code-barres (bases ouvertes Open Food Facts & co, gratuites)
+const OFF_HOSTS = ['world.openfoodfacts.org', 'world.openproductsfacts.org', 'world.openbeautyfacts.org'];
+const lookupMemo = new Map();
+function lookupBarcode(code) {
+  if (lookupMemo.has(code)) return lookupMemo.get(code);
+  const fields = 'product_name,product_name_fr,generic_name_fr,generic_name,brands,quantity,categories';
+  const one = host => new Promise((res, rej) => {
+    const ctl = window.AbortController ? new AbortController() : null;
+    const t = setTimeout(() => { if (ctl) ctl.abort(); rej(); }, 8000);
+    fetch(`https://${host}/api/v2/product/${code}.json?fields=${fields}`, ctl ? { signal: ctl.signal } : {})
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => {
+        clearTimeout(t);
+        const pr = j && j.status === 1 && j.product, name = pr && offName(pr);
+        if (name) res({ name, cats: pr.categories || '' }); else rej();
+      })
+      .catch(() => { clearTimeout(t); rej(); });
+  });
+  const pr = new Promise(res => {                       // le premier qui trouve gagne
+    let left = OFF_HOSTS.length;
+    OFF_HOSTS.forEach(h => one(h).then(res, () => { if (--left === 0) res(null); }));
+  });
+  lookupMemo.set(code, pr);
+  pr.then(r => { if (!r) lookupMemo.delete(code); });
+  return pr;
+}
+function offName(pr) {
+  let name = clean1(pr.product_name_fr || pr.product_name || pr.generic_name_fr || pr.generic_name || '');
+  const brand = clean1((pr.brands || '').split(',')[0]);
+  const bw = norm(brand).split(' ')[0];
+  if (brand && brand.length <= 24 && (!name || (bw.length >= 2 && !norm(name).includes(bw)))) name = clean1(brand + ' ' + name);
+  const qty = clean1(pr.quantity || '');
+  if (name && qty && qty.length <= 20 && !sizeOf(name)) name += ' ' + qty;
+  return name.slice(0, 120);
+}
+function guessCat(catsText) {
+  const words = s => ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ').replace(/\b(\w{3,}?)[sx]\b/g, '$1').trim() + ' ';
+  const t = words(catsText);
+  let best = null, bestPos = -1;
+  for (const c of allCats()) {
+    if (c === NOCAT) continue;
+    const k = words(c);
+    if (k.trim().length < 3) continue;
+    const pos = t.lastIndexOf(k);
+    if (pos > bestPos) { best = c; bestPos = pos; }
+  }
+  return best;
+}
+
+/* =====================================================================
+   Glisser-déposer (poignée ⋮⋮), au doigt ou à la souris
+   ===================================================================== */
+let drag = null;
+const sortHandlers = {
+  prod(keys, list) {
+    const cat = list.dataset.cat, wasAuto = sortMode(cat) !== 'manual';
+    reorderVisible(cat, keys); save(); renderPLists();
+    toast(wasAuto ? `« ${cat} » passe en ordre manuel ✔` : 'Ordre enregistré ✔');
+  },
+  cats(keys) {
+    S.categories = [...keys, ...allCats().filter(c => !keys.includes(c))];
+    save(); rerender();
+  },
+  sup(keys) {
+    S.suppliers = keys.map(supById).filter(Boolean).concat(S.suppliers.filter(s => !keys.includes(s.id)));
+    save(); renderSuppliers(); toast('Ordre des fournisseurs enregistré ✔');
+  }
+};
+const sortItems = list => [...list.children].filter(el => el.hasAttribute('data-sort-item'));
+document.addEventListener('pointerdown', e => {
+  const grip = e.target.closest('[data-grip]');
+  if (!grip || e.button > 0 || drag) return;
+  const item = grip.closest('[data-sort-item]'), list = item && item.parentElement;
+  if (!list || !list.dataset.sortList) return;
+  e.preventDefault();
+  try { grip.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
+  const r = item.getBoundingClientRect();
+  drag = { item, list, pid: e.pointerId, y: e.clientY, grab: e.clientY - r.top, scroller: item.closest('.sheet-body'),
+    before: sortItems(list).map(el => el.dataset.key).join('\u0001') };
+  item.classList.add('dragging'); list.classList.add('drag-list'); document.body.classList.add('is-dragging');
+  buzz();
+  drag.raf = requestAnimationFrame(dragTick);
+}, { passive: false });
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag.y = e.clientY; e.preventDefault();
+}, { passive: false });
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+function dragTick() {
+  if (!drag) return;
+  const { item, list, y, scroller } = drag;
+  // défilement automatique près des bords
+  const top = scroller ? scroller.getBoundingClientRect().top : $('.top').getBoundingClientRect().bottom;
+  const bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight - $('.tabs').offsetHeight;
+  let v = 0;
+  if (y < top + 70) v = -Math.ceil((top + 70 - y) / 5); else if (y > bottom - 70) v = Math.ceil((y - bottom + 70) / 5);
+  v = Math.max(-20, Math.min(20, v));
+  if (v) { if (scroller) scroller.scrollTop += v; else window.scrollBy(0, v); }
+  // place l'élément entre ses voisins
+  const items = sortItems(list), others = items.filter(el => el !== item);
+  let idx = others.findIndex(el => { const r = el.getBoundingClientRect(); return y < r.top + r.height / 2; });
+  if (idx === -1) idx = others.length;
+  if (idx !== items.indexOf(item) && others.length) {
+    if (idx < others.length) list.insertBefore(item, others[idx]); else others[others.length - 1].after(item);
+  }
+  // l'élément suit le doigt
+  item.style.transform = '';
+  const nat = item.getBoundingClientRect().top;
+  item.style.transform = `translateY(${Math.round(y - drag.grab - nat)}px)`;
+  drag.raf = requestAnimationFrame(dragTick);
+}
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.pid)) return;
+  cancelAnimationFrame(drag.raf);
+  const d = drag; drag = null;
+  d.item.style.transform = '';
+  d.item.classList.remove('dragging'); d.list.classList.remove('drag-list'); document.body.classList.remove('is-dragging');
+  const keys = sortItems(d.list).map(el => el.dataset.key);
+  if (keys.join('\u0001') !== d.before) { buzz(); sortHandlers[d.list.dataset.sortList](keys, d.list); }
+}
+
+/* ---- Appui long : sélection (Produits), menu (Commande, Fournisseurs) ---- */
+const LONG_PRESS = [
+  ['#products .prow', el => { if (!sel.on) enterSelect(el.dataset.id); }],
+  ['#order-list .row', el => openProductMenu(byId(el.dataset.id))],
+  ['#suppliers .supcard[data-sid]', el => openSupplierMenu(supById(el.dataset.sid))]
+];
+let lp = null, swallowUntil = 0;
+document.addEventListener('pointerdown', e => {
+  if (drag || e.button > 0 || e.target.closest('button, input, select, textarea, label, [data-grip]')) return;
+  for (const [s, fn] of LONG_PRESS) {
+    const el = e.target.closest(s);
+    if (!el) continue;
+    if (s === '#products .prow' && sel.on) return;
+    lp = { x: e.clientX, y: e.clientY, fired: false, t: setTimeout(() => { if (!lp) return; lp.fired = true; buzz(); fn(el); }, 480) };
+    return;
+  }
+});
+document.addEventListener('pointermove', e => {
+  if (lp && !lp.fired && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) { clearTimeout(lp.t); lp = null; }
+});
+const lpEnd = () => { if (!lp) return; clearTimeout(lp.t); if (lp.fired) swallowUntil = Date.now() + 450; lp = null; };
+document.addEventListener('pointerup', lpEnd);
+document.addEventListener('pointercancel', lpEnd);
+window.addEventListener('scroll', () => { if (lp && !lp.fired) { clearTimeout(lp.t); lp = null; } }, { passive: true });
+document.addEventListener('click', e => { if (Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); swallowUntil = 0; } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest('.prow, .row, .supcard, [data-grip]')) e.preventDefault(); });
 
 /* ---------- Import / export de la liste bloc-notes ---------- */
 const EXAMPLE_FORMAT = `# Boissons
@@ -1046,18 +2255,17 @@ function doImport() {
       const ex = S.products.find(p => p.category === cat && norm(p.name) === norm(it.name));
       if (!ex) { S.products.push(mkProduct({ ...it, category: cat })); added++; }
       else if (it.unit === 'pack') { ex.unit = 'pack'; if (it.packSize) ex.packSize = it.packSize; } // met à jour l'info pack
-
     }
   }
   save(); rerender();
   toast(`${plural(added, 'produit')} importé${added > 1 ? 's' : ''} ✔`);
 }
 function mkProduct(it) {
-  return { id: uid(), name: it.name, category: it.category, unit: it.unit === 'pack' ? 'pack' : 'u', packSize: it.packSize || 0 };
+  return { id: uid(), name: it.name, category: it.category, supplier: '', unit: it.unit === 'pack' ? 'pack' : 'u', packSize: it.packSize || 0, codes: [] };
 }
 function exportTxt() {
   const line = p => p.name + (p.unit === 'pack' || p.packSize ? ` (pack${p.packSize ? ' ' + p.packSize : ''})` : '');
-  const txt = allCats().map(c => `# ${c}\n` + S.products.filter(p => p.category === c).map(line).join('\n')).join('\n\n') + '\n';
+  const txt = allCats().map(c => `# ${c}\n` + catProducts(c).map(line).join('\n')).join('\n\n') + '\n';
   download(`mes-produits-${today()}.txt`, '﻿' + txt, 'text/plain;charset=utf-8');
   toast('Liste exportée (.txt)');
 }
@@ -1067,6 +2275,7 @@ Coca-Cola 33cl (pack 24)
 Fanta Orange 33cl (pack 24)
 Eau minérale 1,5L (pack 6)
 Jus d'orange 1L
+Coca-Cola 1L (pack 6)
 
 # Épicerie
 Sucre 1kg
@@ -1107,9 +2316,10 @@ function renderHistory() {
   }
   box.innerHTML = S.history.map(h => {
     const t = histTotals(h);
-    return `<div class="card hcard" data-id="${h.id}">
+    const sups = [...new Set(h.groups.map(g => g.sup).filter(Boolean))];
+    return `<div class="card hcard" data-id="${esc(h.id)}">
       <div class="hdate">${esc(fmtDate(h.date))}</div>
-      <div class="hmeta">${plural(t.n, 'produit')} · ${fmtTotals(t.pk, t.u)}${h.note ? ' · 📝 ' + esc(h.note) : ''}</div>
+      <div class="hmeta">${plural(t.n, 'produit')} · ${fmtTotals(t.pk, t.u)}${sups.length ? ' · 🏪 ' + esc(sups.join(', ')) : ''}${h.note ? ' · 📝 ' + esc(h.note) : ''}</div>
       <div class="hbtns">
         <button class="btn" data-act="hview">${ic('eye')}Voir</button>
         <button class="btn" data-act="hshare">${ic('share')}Partager</button>
@@ -1128,7 +2338,7 @@ $('#history').addEventListener('click', async e => {
     case 'hview':
       openModal({
         title: 'Commande archivée',
-        body: `<div class="card">${recapHtml(h.groups, h.date, h.note, h.shop)}</div>`,
+        body: `<div class="card">${recapCard(h.groups, h.date, h.note, h.shop, false)}</div>`,
         actions: [
           { label: 'Copier', icon: 'copy', act: () => { copyText(text); return true; } },
           { label: 'Partager', icon: 'share', cls: 'primary', act: () => { shareText(text); return true; } }
@@ -1143,7 +2353,7 @@ $('#history').addEventListener('click', async e => {
       h.groups.forEach(g => g.items.forEach(it => {
         const p = S.products.find(x => norm(x.name) === norm(it.name) && norm(x.category) === norm(g.cat))
           || S.products.find(x => norm(x.name) === norm(it.name));
-        if (p) { S.order[p.id] = { q: it.qty, u: it.unit === 'pack' ? 'pack' : 'u' }; ok++; } else miss++;
+        if (p) { S.order[p.id] = { q: it.qty, u: it.unit === 'pack' ? 'pack' : 'u', done: false }; ok++; } else miss++;
       }));
       save(); ui.only = false; go('order');
       toast(`${plural(ok, 'produit')} repris${miss ? ` (${miss} introuvable${miss > 1 ? 's' : ''})` : ''}`);
@@ -1157,7 +2367,7 @@ $('#history').addEventListener('click', async e => {
 });
 
 /* =====================================================================
-   Installation sur le téléphone + mode hors ligne
+   Installation, bouton retour d'Android, mode hors ligne
    ===================================================================== */
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#install').hidden = false; });
@@ -1170,7 +2380,12 @@ if (!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('htt
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(true); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (scanClose) scanClose();
+  else if (!$('#modal').hidden) closeModal(true);
+  else if (sel.on) exitSelect();
+});
 
 if (NATIVE) {                                   // APK : icônes claires sur l'en-tête vert, barre du bas selon le thème
   document.documentElement.classList.add('native');
@@ -1178,6 +2393,25 @@ if (NATIVE) {                                   // APK : icônes claires sur l'e
   if (bars) {
     bars.setStyle({ style: 'DARK', bar: 'StatusBar' }).catch(() => {});
     bars.setStyle({ style: 'DEFAULT', bar: 'NavigationBar' }).catch(() => {});
+  }
+  const app = plugin('App');
+  if (app) {
+    // Bouton retour : ferme la fenêtre / la sélection, revient à la commande, puis met l'appli en arrière-plan.
+    app.addListener('backButton', () => {
+      if (drag) return;
+      if (scanClose) { scanClose(); return; }
+      if (!$('#modal').hidden) { closeModal(true); return; }
+      if (sel.on) { exitSelect(); return; }
+      if (current !== 'order') { go('order'); return; }
+      Promise.resolve(app.minimizeApp()).catch(() => app.exitApp());
+    });
+    // Si Android a fermé l'appli pendant le scan, on récupère quand même le code.
+    app.addListener('appRestoredResult', ev => {
+      const b = ev && ev.pluginId === 'BarcodeScanner' && ev.methodName === 'scan' && ev.success && ev.data && ev.data.barcodes && ev.data.barcodes[0];
+      const ctx = localStorage.getItem(SCAN_CTX) === 'order' ? 'order' : 'products';
+      localStorage.removeItem(SCAN_CTX);
+      if (b) setTimeout(() => { go(ctx); handleScanned(b.rawValue || b.displayValue, ctx); }, 300);
+    });
   }
 }
 route();
